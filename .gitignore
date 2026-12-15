@@ -44,3 +44,6 @@ secrets/
 
 # Archives
 *.zip
+
+# Test temp directories
+_test_temp/
