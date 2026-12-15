@@ -1,0 +1,82 @@
+[build]
+  publish = "netlify"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=()"
+
+[[redirects]]
+  from = "/paper.pdf"
+  to = "https://github.com/gitdeeper16/LLMCryptoDrift/raw/main/paper/llmcryptodrift_v0.2.pdf"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/paper"
+  to = "https://github.com/gitdeeper16/LLMCryptoDrift/blob/main/paper/llmcryptodrift_v0.2.md"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/github"
+  to = "https://github.com/gitdeeper16/LLMCryptoDrift"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/gitlab"
+  to = "https://gitlab.com/gitdeeper16/LLMCryptoDrift"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/gitea"
+  to = "https://gitea.com/gitdeeper16/LLMCryptoDrift"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/codeberg"
+  to = "https://codeberg.org/gitdeeper16/LLMCryptoDrift"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/bitbucket"
+  to = "https://bitbucket.org/gitdeeper16/LLMCryptoDrift"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/pypi"
+  to = "https://pypi.org/project/llmcryptodrift/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/doi"
+  to = "https://doi.org/10.5281/zenodo.25233092"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/figshare"
+  to = "https://doi.org/10.6084/m9.figshare.35326201"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/osf"
+  to = "https://osf.io/4fgkd"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/aspredicted"
+  to = "https://aspredicted.org/s4f44y.pdf"
+  status = 302
+  force = true

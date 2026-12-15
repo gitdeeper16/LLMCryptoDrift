@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0e12" />
+    <meta name="description" content="Quantum-AI Convergence — Evidence in Motion. A six-axis, evidence-disciplined comparison of the LLM and quantum computing industrial layers." />
+    <title>Quantum-AI Convergence — Evidence in Motion</title>
+    <link rel="icon" href="assets/icon.png" type="image/svg+xml" />
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --ink: #0b0e12;
+  --ink-soft: #11161c;
+  --panel: #151b21;
+  --panel-2: #1b232b;
+  --paper: #e9e4d8;
+  --paper-muted: #a9aaa4;
+  --line: rgba(233, 228, 216, .15);
+  --line-strong: rgba(233, 228, 216, .28);
+  --amber: #f4b860;
+  --amber-deep: #d5973d;
+  --cyan: #77d6d4;
+  --red: #e46e5d;
+  --green: #9de1ad;
+  --mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --sans: 'Space Grotesk', 'Tahoma', 'Arial', sans-serif;
+  --display: Georgia, 'Times New Roman', 'Noto Serif Arabic', serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--sans); overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; }
+::selection { color: var(--ink); background: var(--amber); }
+.site-noise { position: fixed; inset: 0; pointer-events: none; z-index: 10; opacity: .035; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E"); }
+.section-wrap, .wrap { width: min(1180px, calc(100% - 64px)); margin-inline: auto; }
+
+.site-header { height: 84px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 0 max(32px, calc((100vw - 1180px) / 2)); position: relative; z-index: 5; background: rgba(11,14,18,.84); backdrop-filter: blur(16px); }
+.brand { display: inline-flex; align-items: center; gap: 12px; direction: ltr; }
+.brand-mark { width: 39px; height: 39px; border: 1px solid var(--amber); display: inline-flex; align-items: center; justify-content: center; gap: 2px; color: var(--amber); font-family: var(--mono); font-size: 12px; position: relative; }
+.brand-mark i { width: 1px; height: 27px; background: var(--amber); display: block; transform: rotate(34deg); }
+.brand-copy { display: flex; flex-direction: column; gap: 3px; text-transform: uppercase; letter-spacing: .07em; }
+.brand-copy strong { font-size: 13px; color: var(--paper); }
+.brand-copy em { font-family: var(--mono); font-size: 8px; font-style: normal; color: var(--paper-muted); letter-spacing: .03em; }
+.main-nav { display: flex; align-items: center; gap: 28px; font-family: var(--mono); font-size: 10px; color: var(--paper-muted); direction: rtl; }
+.main-nav a { transition: color .2s ease; display: flex; gap: 7px; align-items: center; }
+.main-nav a span { opacity: .5; font-size: 9px; direction: ltr; }
+.main-nav a:hover { color: var(--amber); }
+.header-cta { border: 1px solid var(--line-strong); padding: 12px 15px; font-family: var(--mono); font-size: 10px; transition: all .2s ease; white-space: nowrap; }
+.header-cta span { color: var(--amber); margin-inline-start: 8px; }
+.header-cta:hover { border-color: var(--amber); background: rgba(244,184,96,.08); }
+
+.hero { min-height: 720px; display: grid; grid-template-columns: minmax(0, .98fr) minmax(390px, .82fr); gap: 8vw; align-items: center; padding-top: 80px; padding-bottom: 96px; direction: ltr; }
+.hero-copy { direction: rtl; }
+.kicker, .eyebrow { font-family: var(--mono); font-size: 10px; letter-spacing: .11em; color: var(--cyan); margin: 0 0 25px; direction: ltr; text-align: right; }
+.live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 5px rgba(244,184,96,.1); margin-right: 8px; }
+h1, h2, h3, p { margin-top: 0; }
+h1 { font-family: var(--display); font-size: clamp(4rem, 8.5vw, 8rem); font-weight: 400; line-height: .94; letter-spacing: -.06em; margin-bottom: 30px; }
+h1 span, h2 em { color: var(--amber); font-style: normal; }
+.hero-lede { color: var(--paper-muted); font-size: clamp(1rem, 1.55vw, 1.25rem); line-height: 1.9; max-width: 580px; margin-bottom: 32px; }
+.hero-lede b { color: var(--paper); font-weight: 500; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-bottom: 64px; }
+.button { display: inline-flex; align-items: center; gap: 18px; padding: 15px 20px; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; transition: transform .2s ease, background .2s ease, border-color .2s ease; }
+.button span { font-size: 16px; line-height: 0; }
+.button-primary { background: var(--amber); color: var(--ink); }
+.button-primary:hover { background: var(--paper); transform: translateY(-2px); }
+.button-outline { border: 1px solid var(--amber); color: var(--amber); }
+.button-outline:hover { color: var(--ink); background: var(--amber); }
+.text-link { font-family: var(--mono); font-size: 10px; color: var(--paper-muted); transition: color .2s ease; }
+.text-link span { color: var(--amber); margin-inline-start: 7px; }
+.text-link:hover { color: var(--paper); }
+.hero-footnote { border-top: 1px solid var(--line); padding-top: 14px; display: grid; grid-template-columns: 145px 1fr; gap: 12px; font-size: 11px; color: var(--paper-muted); line-height: 1.6; }
+.hero-footnote span { font-family: var(--mono); font-size: 9px; color: var(--cyan); direction: ltr; }
+.hero-footnote q { font-family: var(--display); font-size: 15px; color: var(--paper); quotes: none; }
+
+.hero-console { direction: ltr; align-self: center; border: 1px solid var(--line-strong); background: var(--panel); box-shadow: 16px 18px 0 rgba(244,184,96,.055); transform: rotate(1.2deg); }
+.console-top, .console-readout { display: flex; justify-content: space-between; gap: 15px; font-family: var(--mono); font-size: 9px; color: var(--paper-muted); padding: 13px 16px; letter-spacing: .06em; }
+.console-top { border-bottom: 1px solid var(--line); }
+.console-signal { color: var(--amber); }
+.console-screen { min-height: 370px; margin: 17px; border: 1px solid rgba(119,214,212,.25); overflow: hidden; position: relative; background: radial-gradient(circle at 48% 52%, rgba(119,214,212,.11), transparent 22%), radial-gradient(circle at 67% 36%, rgba(244,184,96,.08), transparent 26%), #0e1519; }
+.screen-grid { position: absolute; inset: 0; opacity: .45; background-image: linear-gradient(rgba(119,214,212,.1) 1px, transparent 1px), linear-gradient(90deg, rgba(119,214,212,.1) 1px, transparent 1px); background-size: 42px 42px; mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.screen-label { position: absolute; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; writing-mode: vertical-rl; color: var(--paper-muted); }
+.label-a { top: 26px; left: 18px; color: var(--cyan); }
+.label-b { bottom: 27px; right: 18px; color: var(--amber); transform: rotate(180deg); }
+.orbit { border: 1px solid rgba(233,228,216,.24); border-radius: 50%; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) rotate(-21deg); display: flex; align-items: flex-start; justify-content: center; color: var(--paper-muted); font: 9px var(--mono); letter-spacing: .1em; }
+.orbit span { position: absolute; top: -7px; background: #0e1519; padding: 0 7px; }
+.orbit-one { width: 198px; height: 198px; }
+.orbit-two { width: 278px; height: 110px; transform: translate(-50%,-50%) rotate(31deg); border-color: rgba(244,184,96,.35); }
+.orbit-three { width: 105px; height: 305px; transform: translate(-50%,-50%) rotate(68deg); border-color: rgba(119,214,212,.28); }
+.orbit-two span { color: var(--amber); }
+.orbit-three span { color: var(--cyan); }
+.center-cut { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 74px; height: 74px; border: 1px solid var(--amber); display: flex; align-items: center; justify-content: center; gap: 5px; color: var(--amber); font: 19px var(--mono); background: rgba(11,14,18,.78); }
+.center-cut i { height: 42px; width: 1px; background: var(--amber); transform: rotate(35deg); }
+.scan-line { position: absolute; left: 0; right: 0; height: 1px; background: rgba(244,184,96,.48); top: 42%; animation: scan 5s ease-in-out infinite; box-shadow: 0 0 13px rgba(244,184,96,.8); }
+.console-readout { border-top: 1px solid var(--line); }
+.console-readout b { color: var(--paper); font-weight: 500; margin-left: 3px; }
+.console-readout .amber-text { color: var(--amber); }
+@keyframes scan { 0%, 100% { top: 20%; opacity: .25; } 50% { top: 79%; opacity: .8; } }
+
+.ticker { border-block: 1px solid var(--line); overflow: hidden; white-space: nowrap; background: rgba(255,255,255,.015); }
+.ticker-track { display: flex; align-items: center; gap: 34px; min-width: max-content; padding: 13px 0; color: var(--paper-muted); font: 9px var(--mono); letter-spacing: .15em; animation: ticker 32s linear infinite; }
+.ticker i { width: 5px; height: 5px; border-radius: 50%; background: var(--amber); display: block; }
+@keyframes ticker { to { transform: translateX(-30%); } }
+
+.split-intro { padding-top: 140px; padding-bottom: 55px; display: grid; grid-template-columns: 80px 1.2fr .8fr; gap: 28px; align-items: end; }
+.section-index { font: 10px var(--mono); color: var(--amber); letter-spacing: .08em; align-self: start; padding-top: 9px; direction: ltr; }
+.section-index span { color: var(--paper-muted); }
+.eyebrow { margin-bottom: 17px; }
+h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2.7rem, 5vw, 5.25rem); line-height: .98; letter-spacing: -.055em; margin-bottom: 0; }
+.intro-note, .framework-head > p, .evidence-heading > p, .findings-head > p, .boundary-title > p { color: var(--paper-muted); font-size: 14px; line-height: 1.9; margin-bottom: 0; }
+
+.comparison { display: grid; grid-template-columns: 1fr 74px 1fr; align-items: center; padding-bottom: 150px; direction: ltr; }
+.comparison-card { min-height: 405px; padding: 30px; position: relative; overflow: hidden; direction: rtl; }
+.comparison-card:after { content: ''; position: absolute; height: 100%; width: 45%; top: 0; opacity: .13; pointer-events: none; background-image: repeating-linear-gradient(135deg, transparent 0, transparent 19px, currentColor 20px, transparent 21px); }
+.llm-card { background: linear-gradient(135deg, #172226, #13191e); border: 1px solid rgba(119,214,212,.42); color: var(--cyan); }
+.quantum-card { background: linear-gradient(135deg, #242018, #171719); border: 1px solid rgba(244,184,96,.43); color: var(--amber); }
+.comparison-card > * { position: relative; z-index: 1; }
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 9px var(--mono); direction: ltr; }
+.layer-tag { border: 1px solid currentColor; padding: 6px 8px; }
+.card-code { color: var(--paper-muted); }
+.comparison-card h3 { color: var(--paper); font-family: var(--display); font-weight: 400; font-size: clamp(2.9rem, 5vw, 5rem); letter-spacing: -.07em; line-height: .9; margin: 68px 0 18px; }
+.comparison-card h3 span { color: currentColor; }
+.comparison-card p { color: var(--paper-muted); font-size: 13px; line-height: 1.8; max-width: 450px; }
+.card-stat { display: flex; align-items: center; gap: 14px; margin: 24px 0 29px; }
+.card-stat strong { font: 50px var(--display); color: currentColor; line-height: .8; }
+.card-stat span { color: var(--paper-muted); font: 10px/1.5 var(--mono); }
+.card-line { display: grid; grid-template-columns: 1fr 1.4fr; align-items: center; gap: 16px; color: var(--paper-muted); font: 8px var(--mono); margin-top: 12px; direction: ltr; }
+.bar-fill { height: 3px; display: block; position: relative; background: currentColor; }
+.bar-fill:after { content: ''; position: absolute; inset: -3px 0; border: 1px solid currentColor; opacity: .25; }
+.versus-mark { display: flex; flex-direction: column; align-items: center; gap: 15px; color: var(--amber); font: 11px var(--mono); }
+.versus-mark i { width: 1px; height: 145px; background: linear-gradient(var(--cyan), transparent 50%, var(--amber)); }
+
+.framework-section { background: #11171c; border-block: 1px solid var(--line); padding: 100px 0 115px; position: relative; }
+.framework-section:before { content: 'FRAME / 02'; position: absolute; top: 32px; left: max(32px, calc((100vw - 1180px) / 2)); font: 9px var(--mono); color: var(--paper-muted); letter-spacing: .12em; direction: ltr; }
+.framework-head { display: grid; grid-template-columns: 1fr .68fr; gap: 16vw; align-items: end; padding-bottom: 60px; }
+.axis-layout { display: grid; grid-template-columns: .78fr 1.22fr; gap: 70px; direction: ltr; }
+.axis-tabs { display: flex; flex-direction: column; gap: 1px; direction: rtl; }
+.axis-tab { cursor: pointer; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--paper-muted); text-align: right; padding: 16px 0; display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto; gap: 4px 10px; transition: color .2s ease, padding .2s ease; }
+.axis-tab > span { grid-row: 1 / 3; font: 11px var(--mono); color: var(--paper-muted); text-align: left; padding-top: 3px; direction: ltr; }
+.axis-tab b { font-size: 14px; font-weight: 500; }
+.axis-tab em { font: 9px var(--mono); font-style: normal; direction: ltr; text-align: right; opacity: .55; }
+.axis-tab:hover, .axis-tab.active { color: var(--paper); padding-right: 10px; }
+.axis-tab.active { border-color: var(--amber); }
+.axis-tab.active > span { color: var(--amber); }
+.axis-detail { border: 1px solid var(--line-strong); background: var(--panel); padding: 30px; direction: rtl; min-height: 385px; position: relative; }
+.axis-detail:after { content: ''; position: absolute; width: 10px; height: 10px; left: -5px; bottom: 25px; border-left: 1px solid var(--amber); border-bottom: 1px solid var(--amber); background: var(--panel); transform: rotate(45deg); }
+.detail-meta { display: flex; justify-content: space-between; gap: 12px; font: 9px var(--mono); direction: ltr; color: var(--paper-muted); border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.detail-number { color: var(--amber); }
+.detail-status { color: var(--cyan); }
+.axis-detail h3 { font-family: var(--display); font-size: clamp(2rem, 3.6vw, 4rem); font-weight: 400; letter-spacing: -.06em; margin: 44px 0 13px; }
+.axis-detail > p { color: var(--paper-muted); font-size: 14px; line-height: 1.85; max-width: 680px; min-height: 55px; }
+.detail-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--line); }
+.detail-columns > div { display: flex; flex-direction: column; gap: 9px; }
+.mini-label { color: var(--cyan); font: 9px var(--mono); direction: ltr; }
+.detail-columns > div:last-child .mini-label { color: var(--amber); }
+.detail-columns strong { color: var(--paper); font-size: 14px; line-height: 1.6; font-weight: 500; }
+.detail-footer { display: flex; gap: 12px; margin-top: 32px; font: 10px var(--mono); color: var(--paper-muted); direction: ltr; }
+.detail-footer b { color: var(--paper); font-weight: 500; }
+
+.evidence-section { padding-top: 150px; padding-bottom: 150px; }
+.evidence-heading { display: grid; grid-template-columns: 1fr .65fr; gap: 15vw; align-items: end; padding-bottom: 60px; }
+.evidence-body { border-top: 1px solid var(--line-strong); }
+.evidence-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 20px 0; border-bottom: 1px solid var(--line); direction: ltr; }
+.evidence-pill { border: 1px solid var(--line-strong); background: transparent; color: var(--paper-muted); cursor: pointer; padding: 8px 10px; font: 9px var(--mono); display: inline-flex; align-items: center; gap: 8px; transition: all .2s ease; }
+.evidence-pill b { color: var(--amber); font-size: 13px; }
+.evidence-pill:hover, .evidence-pill.active { border-color: var(--amber); color: var(--paper); background: rgba(244,184,96,.09); }
+.verify-key { margin-inline-start: auto; font: 9px var(--mono); color: var(--paper-muted); display: flex; align-items: center; gap: 7px; }
+.verified { color: var(--green); }
+.unverified { color: var(--red); }
+.ledger-row { display: grid; grid-template-columns: 1.9fr .55fr .65fr 1fr; align-items: center; gap: 16px; padding: 21px 0; border-bottom: 1px solid var(--line); direction: rtl; transition: opacity .2s ease, background .2s ease; }
+.ledger-row > span:first-child { font-size: 14px; color: var(--paper); }
+.ledger-row strong, .ledger-row > em, .ledger-row > span:not(:first-child) { direction: ltr; text-align: left; }
+.ledger-header { padding: 15px 0; color: var(--paper-muted); font: 9px var(--mono); direction: ltr; }
+.ledger-header span { text-align: left; }
+.source-badge { color: var(--amber); font: 18px var(--mono); }
+.verify-mark { font: 18px var(--mono); }
+.ledger-row em { color: var(--paper-muted); font: 9px var(--mono); font-style: normal; }
+.ledger-row.dimmed { opacity: .18; }
+
+.findings-section { background: var(--paper); color: var(--ink); padding: 110px 0 125px; position: relative; }
+.findings-section .eyebrow { color: #157a82; }
+.findings-head { display: grid; grid-template-columns: .95fr .7fr; gap: 15vw; align-items: end; padding-bottom: 55px; }
+.findings-head h2 { color: var(--ink); }
+.findings-head h2 em { color: #c57f25; }
+.findings-head > p { color: #676762; }
+.findings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: #bcbab0; border: 1px solid #bcbab0; }
+.finding-card { background: var(--paper); min-height: 290px; padding: 26px; position: relative; transition: background .2s ease, transform .2s ease; }
+.finding-card:hover { transform: translateY(-5px); background: #f4f0e5; }
+.finding-card.highlight { background: var(--ink); color: var(--paper); }
+.finding-card.highlight:hover { background: #141b20; }
+.finding-id { font: 9px var(--mono); color: #157a82; letter-spacing: .08em; }
+.highlight .finding-id { color: var(--amber); }
+.finding-card h3 { font-family: var(--display); font-size: 2rem; font-weight: 400; letter-spacing: -.05em; margin: 72px 0 12px; }
+.finding-card p { color: #676762; font-size: 13px; line-height: 1.8; max-width: 300px; }
+.highlight p { color: var(--paper-muted); }
+.finding-arrow { position: absolute; left: 26px; bottom: 25px; color: var(--amber-deep); font-size: 20px; }
+
+.boundary-section { padding-top: 150px; padding-bottom: 150px; display: grid; grid-template-columns: .7fr 1.3fr; gap: 100px; align-items: start; }
+.boundary-title { position: sticky; top: 125px; }
+.boundary-title h2 { margin-bottom: 25px; }
+.boundary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.boundary-item { background: var(--ink); padding: 25px; min-height: 205px; border-top: 2px solid var(--line-strong); }
+.boundary-item.documented { border-color: var(--green); }
+.boundary-item.inference { border-color: var(--cyan); }
+.boundary-item.hypothesis { border-color: var(--amber); }
+.boundary-item.open { border-color: var(--red); }
+.boundary-tag { font: 9px var(--mono); color: var(--paper-muted); }
+.boundary-item h3 { font-family: var(--display); font-weight: 400; font-size: 2.1rem; margin: 49px 0 10px; }
+.boundary-item p { color: var(--paper-muted); font-size: 12px; line-height: 1.8; margin-bottom: 0; }
+
+.method-section { border-top: 1px solid var(--line); padding-top: 100px; padding-bottom: 145px; display: grid; grid-template-columns: 180px 1fr 1fr; gap: 70px; align-items: start; }
+.method-stamp { width: 160px; height: 160px; border: 1px solid var(--amber); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; transform: rotate(-5deg); color: var(--amber); }
+.method-stamp span, .method-stamp small { font: 9px var(--mono); letter-spacing: .1em; }
+.method-stamp strong { font: 65px var(--display); line-height: .8; font-weight: 400; }
+.method-copy h2 { margin-bottom: 27px; }
+.method-copy > p { color: var(--paper-muted); font-size: 14px; line-height: 1.9; max-width: 490px; }
+.method-copy > p b { color: var(--paper); font-weight: 500; }
+.method-copy .button { margin-top: 18px; }
+.method-list { border-top: 1px solid var(--line); }
+.method-list > div { display: grid; grid-template-columns: 36px 1fr; gap: 8px 13px; padding: 17px 0; border-bottom: 1px solid var(--line); }
+.method-list span { grid-row: 1 / 3; color: var(--amber); font: 10px var(--mono); }
+.method-list b { font-size: 13px; font-weight: 500; direction: ltr; text-align: left; }
+.method-list em { color: var(--paper-muted); font: 9px var(--mono); font-style: normal; direction: ltr; text-align: left; }
+
+footer { border-top: 1px solid var(--line); padding: 60px 0 28px; background: #080a0c; }
+.footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; padding-bottom: 45px; }
+.footer-col h4 { font: 10px var(--mono); color: var(--amber); text-transform: uppercase; letter-spacing: .13em; margin: 0 0 18px; }
+.footer-col ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.footer-col a { color: var(--paper-muted); font-size: 12px; transition: color .2s ease; }
+.footer-col a:hover { color: var(--paper); }
+.copyright { border-top: 1px solid var(--line); padding-top: 23px; color: #666b6b; font: 9px var(--mono); margin: 0; direction: ltr; text-align: left; }
+
+[data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+[data-reveal].is-visible { opacity: 1; transform: none; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+
+@media (max-width: 900px) {
+  .site-header { padding: 0 24px; gap: 16px; }
+  .main-nav { gap: 13px; }
+  .main-nav a span { display: none; }
+  .section-wrap, .wrap { width: min(100% - 40px, 680px); }
+  .hero { min-height: auto; grid-template-columns: 1fr; gap: 70px; padding-top: 72px; padding-bottom: 85px; }
+  .hero-console { width: min(100%, 600px); justify-self: center; }
+  .split-intro, .framework-head, .evidence-heading, .findings-head { grid-template-columns: 1fr; gap: 28px; }
+  .split-intro { padding-top: 100px; }
+  .section-index { align-self: auto; }
+  .comparison { grid-template-columns: 1fr; gap: 16px; padding-bottom: 100px; }
+  .versus-mark { flex-direction: row; justify-content: center; }
+  .versus-mark i { height: 1px; width: 145px; background: linear-gradient(90deg, var(--cyan), transparent 50%, var(--amber)); }
+  .axis-layout { grid-template-columns: 1fr; gap: 35px; }
+  .axis-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .axis-detail { min-height: auto; }
+  .findings-grid { grid-template-columns: 1fr; }
+  .finding-card { min-height: 250px; }
+  .boundary-section { grid-template-columns: 1fr; gap: 55px; }
+  .boundary-title { position: static; }
+  .method-section { grid-template-columns: 110px 1fr; gap: 38px; }
+  .method-stamp { width: 110px; height: 110px; }
+  .method-stamp strong { font-size: 45px; }
+  .method-list { grid-column: 2; }
+}
+
+@media (max-width: 600px) {
+  .site-header { height: 72px; padding: 0 18px; }
+  .brand-copy em, .header-cta { display: none; }
+  .brand-copy strong { font-size: 11px; }
+  .main-nav { margin-left: auto; font-size: 9px; gap: 12px; }
+  .section-wrap, .wrap { width: calc(100% - 36px); }
+  .hero { padding-top: 62px; gap: 48px; }
+  h1 { font-size: clamp(3.6rem, 18vw, 5.5rem); }
+  .hero-lede { font-size: 1rem; line-height: 1.8; }
+  .hero-actions { margin-bottom: 42px; gap: 18px; }
+  .hero-footnote { grid-template-columns: 1fr; gap: 7px; }
+  .console-screen { min-height: 285px; }
+  .orbit-one { width: 150px; height: 150px; }
+  .orbit-two { width: 220px; height: 85px; }
+  .orbit-three { height: 240px; width: 82px; }
+  .console-readout { flex-wrap: wrap; justify-content: flex-start; gap: 10px 20px; }
+  .split-intro, .evidence-section, .boundary-section { padding-top: 90px; padding-bottom: 90px; }
+  h2 { font-size: 3.1rem; }
+  .comparison-card { min-height: 360px; padding: 22px; }
+  .comparison-card h3 { font-size: 3.3rem; margin-top: 55px; }
+  .framework-section { padding: 80px 0 90px; }
+  .framework-section:before { left: 18px; }
+  .axis-tabs { display: flex; gap: 0; }
+  .axis-detail { padding: 22px; }
+  .detail-meta { flex-wrap: wrap; }
+  .axis-detail h3 { margin-top: 35px; font-size: 2.4rem; }
+  .detail-columns { grid-template-columns: 1fr; }
+  .evidence-heading { padding-bottom: 38px; }
+  .evidence-legend { gap: 6px; }
+  .verify-key { width: 100%; margin: 9px 0 0; }
+  .ledger-header { display: none; }
+  .ledger-row { grid-template-columns: 1fr 30px 35px; gap: 9px; padding: 18px 0; }
+  .ledger-row > span:first-child { grid-column: 1 / 4; font-size: 13px; }
+  .ledger-row > em { grid-column: 1 / 4; text-align: right; }
+  .ledger-row strong, .ledger-row > span:not(:first-child) { text-align: right; }
+  .findings-section { padding: 82px 0 90px; }
+  .finding-card h3 { margin-top: 53px; }
+  .boundary-grid { grid-template-columns: 1fr; }
+  .boundary-item { min-height: 180px; }
+  .boundary-item h3 { margin-top: 34px; }
+  .method-section { grid-template-columns: 1fr; gap: 32px; padding-top: 75px; padding-bottom: 95px; }
+  .method-stamp { width: 110px; height: 110px; }
+  .method-list { grid-column: auto; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 35px 18px; }
+  .footer-col:last-child { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *:before, *:after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  [data-reveal] { opacity: 1; transform: none; }
+}
+
+/* English landing page and figure wall overrides */
+html[dir="ltr"] .hero-copy,
+html[dir="ltr"] .comparison-card,
+html[dir="ltr"] .axis-tabs,
+html[dir="ltr"] .axis-detail,
+html[dir="ltr"] .ledger-row,
+html[dir="ltr"] .boundary-section,
+html[dir="ltr"] .method-section { direction: ltr; text-align: left; }
+html[dir="ltr"] .kicker,
+html[dir="ltr"] .eyebrow,
+html[dir="ltr"] .axis-tab,
+html[dir="ltr"] .detail-columns,
+html[dir="ltr"] .detail-footer { text-align: left; direction: ltr; }
+html[dir="ltr"] .axis-tab { grid-template-columns: 44px 1fr; }
+html[dir="ltr"] .axis-tab > span { text-align: left; }
+html[dir="ltr"] .axis-tab em { text-align: left; }
+html[dir="ltr"] .axis-tab:hover,
+html[dir="ltr"] .axis-tab.active { padding-left: 10px; padding-right: 0; }
+html[dir="ltr"] .detail-columns > div:last-child .mini-label { color: var(--amber); }
+html[dir="ltr"] .ledger-header,
+html[dir="ltr"] .ledger-row > strong,
+html[dir="ltr"] .ledger-row > em,
+html[dir="ltr"] .ledger-row > span:not(:first-child) { text-align: left; }
+html[dir="ltr"] .copyright { direction: ltr; text-align: left; }
+html[dir="ltr"] .hero-footnote span { margin-right: 0; }
+
+.figure-section { padding: 135px 0 145px; background: #0d1216; border-block: 1px solid var(--line); position: relative; }
+.figure-section:before { content: 'FRAME / 03'; position: absolute; top: 32px; left: max(32px, calc((100vw - 1180px) / 2)); font: 9px var(--mono); color: var(--paper-muted); letter-spacing: .12em; }
+.figure-heading { display: grid; grid-template-columns: 1fr .65fr; gap: 15vw; align-items: end; padding-bottom: 58px; }
+.figure-heading > p { color: var(--paper-muted); font-size: 14px; line-height: 1.9; margin: 0; }
+.figure-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.figure-card { border: 1px solid var(--line); background: #131a1f; margin: 0; min-width: 0; transition: transform .25s ease, border-color .25s ease, background .25s ease; }
+.figure-card:hover { border-color: rgba(244,184,96,.7); background: #182127; transform: translateY(-4px); }
+.figure-card img { display: block; width: 100%; aspect-ratio: 1.7; object-fit: cover; border-bottom: 1px solid var(--line); }
+.figure-card figcaption { min-height: 55px; display: flex; align-items: center; gap: 12px; padding: 13px 14px; font: 10px var(--mono); }
+.figure-card figcaption b { color: var(--amber); font-weight: 500; }
+.figure-card figcaption span { color: var(--paper-muted); }
+.figure-wide { grid-column: span 2; }
+.figure-tall { grid-row: span 2; }
+.figure-tall img { aspect-ratio: .84; height: calc(100% - 55px); object-fit: cover; }
+
+@media (max-width: 900px) {
+  .figure-heading { grid-template-columns: 1fr; gap: 28px; }
+  .figure-grid { grid-template-columns: repeat(2, 1fr); }
+  .figure-wide { grid-column: span 2; }
+  .figure-tall { grid-row: auto; }
+  .figure-tall img { aspect-ratio: 1.7; height: auto; }
+}
+@media (max-width: 600px) {
+  .figure-section { padding: 90px 0; }
+  .figure-section:before { left: 18px; }
+  .figure-grid { grid-template-columns: 1fr; }
+  .figure-wide { grid-column: auto; }
+}
+
+    </style>
+  </head>
+  <body>
+    <div class="site-noise" aria-hidden="true"></div>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Quantum-AI Convergence home">
+        <span class="brand-mark"><span>Q</span><i></i><span>A</span></span>
+        <span class="brand-copy"><strong>Quantum-AI</strong><em>Convergence / Evidence in Motion</em></span>
+      </a>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#framework">Framework <span>01</span></a>
+        <a href="#evidence">Evidence <span>02</span></a>
+        <a href="#figures">Figures <span>03</span></a>
+        <a href="#boundary">Boundaries <span>04</span></a>
+      </nav>
+      <a class="header-cta" href="#framework">Open the cut <span>↗</span></a>
+    </header>
+
+    <main id="top">
+      <section class="hero section-wrap">
+        <div class="hero-copy" data-reveal>
+          <p class="kicker"><span class="live-dot"></span> RESEARCH CUT / 14.12.2026</p>
+          <h1>Read the structure<br /><span>before the promise.</span></h1>
+          <p class="hero-lede">An evidence-disciplined comparison of two emerging industrial layers: <b>large language models</b> and <b>quantum computing</b>. No assumed convergence story — only what the record can support.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#framework">Explore the framework <span>↓</span></a>
+            <a class="text-link" href="#method">Read the method <span>↗</span></a>
+          </div>
+          <div class="hero-footnote"><span>THE CENTRAL QUESTION</span><q>What does a structural comparison reveal — and what does the evidence refuse to let us infer?</q></div>
+        </div>
+
+        <div class="hero-console" data-reveal>
+          <div class="console-top"><span>EDIT SUITE / 01</span><span>LIVE INDEX</span><span class="console-signal">● SIGNAL</span></div>
+          <div class="console-screen"><div class="screen-grid"></div><div class="screen-label label-a">LLM LAYER</div><div class="screen-label label-b">QUANTUM LAYER</div><div class="orbit orbit-one"><span>ACTORS</span></div><div class="orbit orbit-two"><span>VALUE</span></div><div class="orbit orbit-three"><span>MATURITY</span></div><div class="center-cut"><span>Q</span><i></i><span>A</span></div><div class="scan-line"></div></div>
+          <div class="console-readout"><span>AXES <b>06</b></span><span>FIGURES <b>09</b></span><span>REFERENCES <b>20</b></span><span>STATUS <b class="amber-text">BOUNDED</b></span></div>
+        </div>
+      </section>
+
+      <section class="ticker" aria-label="Project principles"><div class="ticker-track"><span>STRUCTURAL, NOT TECHNOLOGICAL</span><i></i><span>CLAIMS / EVIDENCE / INFERENCE</span><i></i><span>NO CONVERGENCE CLAIM</span><i></i><span>STRUCTURAL, NOT TECHNOLOGICAL</span><i></i><span>CLAIMS / EVIDENCE / INFERENCE</span><i></i></div></section>
+
+      <section class="section-wrap split-intro" id="explore">
+        <div class="section-index">01 <span>/ 06</span></div>
+        <div><p class="eyebrow">THE COMPARISON REEL</p><h2>Two layers. Six axes.<br /><em>No shortcut to reality.</em></h2></div>
+        <p class="intro-note">Each industrial layer is read on its own terms before any comparative synthesis is attempted. Structural resemblance is not technical convergence; a hypothesis is not a finding.</p>
+      </section>
+
+      <section class="comparison section-wrap" aria-label="Comparison of the LLM and quantum computing layers">
+        <div class="comparison-card llm-card"><div class="card-top"><span class="layer-tag cyan-tag">LAYER 01</span><span class="card-code">LLM / 3 LEVELS</span></div><h3>Large language<br /><span>models</span></h3><p>An active commercial layer with documented production use; stable unit economics at broad scale remains an open question.</p><div class="card-stat"><strong>03</strong><span>actor levels<br />in the stack</span></div><div class="card-line"><span>COMMERCIAL ACTIVITY</span><b class="bar-fill cyan-fill" style="width:78%"></b></div><div class="card-line"><span>STABLE UNIT ECONOMICS</span><b class="bar-fill cyan-fill" style="width:42%"></b></div></div>
+        <div class="versus-mark"><span>VS</span><i></i></div>
+        <div class="comparison-card quantum-card"><div class="card-top"><span class="layer-tag amber-tag">LAYER 02</span><span class="card-code">QUANTUM / 5 MODALITIES</span></div><h3>Quantum<br /><span>computing</span></h3><p>A generally pre-commercial layer for fault-tolerant computing, with documented production use in the annealing domain.</p><div class="card-stat"><strong>05</strong><span>hardware modalities<br />in the layer</span></div><div class="card-line"><span>RESEARCH / GOVERNMENT</span><b class="bar-fill amber-fill" style="width:74%"></b></div><div class="card-line"><span>GENERAL-PURPOSE PRODUCTION</span><b class="bar-fill amber-fill" style="width:19%"></b></div></div>
+      </section>
+
+      <section class="framework-section" id="framework">
+        <div class="section-wrap framework-head"><div><p class="eyebrow">THE SIX-AXIS CUT</p><h2>Change the axis.<br /><em>Keep the evidence rule.</em></h2></div><p>Every axis is applied independently to both layers. This prevents one word — “mature” — from hiding differences in customers, revenue, constraints, and marketing claims.</p></div>
+        <div class="section-wrap axis-layout">
+          <div class="axis-tabs" role="tablist" aria-label="Analytical axes">
+            <button class="axis-tab active" role="tab" aria-selected="true" data-axis="actors"><span>01</span><b>Actors & market structure</b><em>Actors / Structure</em></button>
+            <button class="axis-tab" role="tab" aria-selected="false" data-axis="value"><span>02</span><b>Value model & revenue</b><em>Value / Revenue</em></button>
+            <button class="axis-tab" role="tab" aria-selected="false" data-axis="maturity"><span>03</span><b>Commercial maturity</b><em>Commercial Maturity</em></button>
+            <button class="axis-tab" role="tab" aria-selected="false" data-axis="constraints"><span>04</span><b>Principal constraints</b><em>Constraints</em></button>
+            <button class="axis-tab" role="tab" aria-selected="false" data-axis="claims"><span>05</span><b>Claims vs reality</b><em>Claims / Reality</em></button>
+            <button class="axis-tab" role="tab" aria-selected="false" data-axis="customer"><span>06</span><b>Actual customer</b><em>Actual Customer</em></button>
+          </div>
+          <div class="axis-detail" role="tabpanel" aria-live="polite"><div class="detail-meta"><span class="detail-number">01</span><span class="detail-type">COMPARATIVE CUT</span><span class="detail-status">EACH LAYER / SEPARATE READ</span></div><h3 id="axis-title">Actors & market structure</h3><p id="axis-summary">Who operates inside the layer, and where does value capture sit? Actors are assigned by function in the value chain, not by company size or media presence.</p><div class="detail-columns"><div><span class="mini-label">LLM LAYER</span><strong id="axis-llm">Three actor levels; six dimensions of value control and dependency.</strong></div><div><span class="mini-label">QUANTUM LAYER</span><strong id="axis-quantum">A six-level vertical stack; five distinct hardware modalities.</strong></div></div><div class="detail-footer"><span>READING RULE</span><b id="axis-rule">Functional classification, not hierarchy.</b></div></div>
+        </div>
+      </section>
+
+      <section class="evidence-section section-wrap" id="evidence"><div class="evidence-heading"><div><p class="eyebrow">THE EVIDENCE LEDGER</p><h2>A source can exist<br /><em>without proving the claim.</em></h2></div><p>We separate source origin from independent verification. A company announcement proves that the company made the statement; it does not prove the statement on its own.</p></div><div class="evidence-body"><div class="evidence-legend" role="group" aria-label="Filter evidence classification"><button class="evidence-pill active" data-evidence="all">ALL</button><button class="evidence-pill" data-evidence="A"><b>A</b><span>Peer-reviewed</span></button><button class="evidence-pill" data-evidence="B"><b>B</b><span>Regulatory</span></button><button class="evidence-pill" data-evidence="C"><b>C</b><span>Company claim</span></button><button class="evidence-pill" data-evidence="M"><b>M</b><span>Market report</span></button><div class="verify-key"><span class="verified">D</span> independently verified <span class="unverified">—</span> not located</div></div><div class="ledger-table" aria-label="Evidence ledger examples"><div class="ledger-row ledger-header"><span>CLAIM</span><span>SOURCE TYPE</span><span>VERIFICATION</span><span>READ AS</span></div><div class="ledger-row" data-source="B"><span>Revenue or contract reported in a formal disclosure</span><strong class="source-badge">B</strong><span class="verify-mark unverified">—</span><em>reported, not fully verified</em></div><div class="ledger-row" data-source="C"><span>A use case described by a vendor or company</span><strong class="source-badge">C</strong><span class="verify-mark unverified">—</span><em>company-reported case</em></div><div class="ledger-row" data-source="A"><span>An experimental result within a paper's conditions</span><strong class="source-badge">A</strong><span class="verify-mark verified">D</span><em>specific result / stated conditions</em></div><div class="ledger-row" data-source="M"><span>A market estimate or industry analysis</span><strong class="source-badge">M</strong><span class="verify-mark unverified">—</span><em>market estimate, not experiment</em></div></div></div></section>
+
+      <section class="figure-section" id="figures"><div class="section-wrap"><div class="figure-heading"><div><p class="eyebrow">THE FIGURE WALL / 09 PLATES</p><h2>Geometry for<br /><em>the argument.</em></h2></div><p>These explanatory plates make the framework visible: layers, evidence classes, constraints, maturity profiles, and the unresolved seam between LLM and quantum computing.</p></div><div class="figure-grid"><figure class="figure-card figure-wide"><img src="assets/fig01_six_axis_framework.png" alt="Six-axis framework diagram"><figcaption><b>FIG 01</b><span>Six-axis framework</span></figcaption></figure><figure class="figure-card"><img src="assets/fig02_evidence_classification.png" alt="Evidence classification diagram"><figcaption><b>FIG 02</b><span>Evidence classification</span></figcaption></figure><figure class="figure-card"><img src="assets/fig03_llm_three_levels.png" alt="LLM three actor levels diagram"><figcaption><b>FIG 03</b><span>LLM actor levels</span></figcaption></figure><figure class="figure-card"><img src="assets/fig04_llm_constraints.png" alt="LLM constraints diagram"><figcaption><b>FIG 04</b><span>Interrelated constraints</span></figcaption></figure><figure class="figure-card figure-tall"><img src="assets/fig05_quantum_stack.png" alt="Quantum computing vertical stack diagram"><figcaption><b>FIG 05</b><span>Quantum vertical stack</span></figcaption></figure><figure class="figure-card"><img src="assets/fig06_quantum_maturity_levels.png" alt="Quantum maturity levels diagram"><figcaption><b>FIG 06</b><span>Maturity levels</span></figcaption></figure><figure class="figure-card"><img src="assets/fig07_dwave_case_separation.png" alt="D-Wave case separation diagram"><figcaption><b>FIG 07</b><span>Production vs PoC</span></figcaption></figure><figure class="figure-card"><img src="assets/fig08_comparative_matrix.png" alt="Comparative matrix diagram"><figcaption><b>FIG 08</b><span>Comparative matrix</span></figcaption></figure><figure class="figure-card figure-wide"><img src="assets/fig09_convergence_status.png" alt="Convergence status diagram"><figcaption><b>FIG 09</b><span>Convergence status: hypothesised, not established</span></figcaption></figure></div></div></section>
+
+      <section class="findings-section"><div class="section-wrap findings-head"><p class="eyebrow">THE OBSERVATION BOARD</p><h2>Three things we can<br /><em>say with care.</em></h2><p>These are bounded observations within the source scope and cutoff date, not verdicts on either technology's future.</p></div><div class="section-wrap findings-grid"><article class="finding-card"><span class="finding-id">O1 / DOCUMENTED</span><h3>Commercial activity is uneven</h3><p>The LLM layer has documented production use; stable unit economics at scale remains open for further analysis.</p><span class="finding-arrow">↗</span></article><article class="finding-card highlight"><span class="finding-id">O2 / BOUNDED</span><h3>The quantum layer is not one block</h3><p>Documented production use appears in annealing; it must not be generalised to general-purpose quantum computing.</p><span class="finding-arrow">↗</span></article><article class="finding-card"><span class="finding-id">O3 / SYNTHESIS</span><h3>Resemblance is not convergence</h3><p>Capital intensity, dependency, and marketing gaps rhyme structurally. Industrial convergence is not established.</p><span class="finding-arrow">↗</span></article></div></section>
+
+      <section class="boundary-section section-wrap" id="boundary"><div class="boundary-title"><p class="eyebrow">THE BOUNDARY CARD</p><h2>Where the claim<br /><em>stops.</em></h2><p>Rigour does not mean saying less. It means naming the type of sentence before using it.</p></div><div class="boundary-grid"><div class="boundary-item documented"><span class="boundary-tag">01 / EVIDENCE</span><h3>Documented</h3><p>What the identified sources locate within the review scope, with their conditions and limits intact.</p></div><div class="boundary-item inference"><span class="boundary-tag">02 / INFERENCE</span><h3>Analytical inference</h3><p>A structured synthesis from evidence — not a new measurement and not a single-source finding.</p></div><div class="boundary-item hypothesis"><span class="boundary-tag">03 / HYPOTHESIS</span><h3>Hypothesis</h3><p>A testable direction that has not been empirically tested in this manuscript version.</p></div><div class="boundary-item open"><span class="boundary-tag">04 / OPEN AGENDA</span><h3>Research opportunity</h3><p>Interviews, longitudinal analysis, framework generalisation, and further independent verification.</p></div></div></section>
+
+      <section class="method-section section-wrap" id="method"><div class="method-stamp"><span>METHOD</span><strong>06</strong><small>AXES</small></div><div class="method-copy"><p class="eyebrow">THE EDITING NOTE</p><h2>Structural comparison.<br /><em>Not a tech contest.</em></h2><p>The unit of analysis is the industrial layer, not the individual firm. Six axes are applied independently, and negative claims are bounded by the review scope. Cutoff date: <b>14 December 2026</b>.</p><a class="button button-outline" href="https://doi.org/10.5281/zenodo.25184826" target="_blank" rel="noreferrer">Read the full manuscript <span>↗</span></a></div><div class="method-list"><div><span>01</span><b>Source selection</b><em>Public / dated / attributed</em></div><div><span>02</span><b>Claim coding</b><em>Evidence / hypothesis / inference</em></div><div><span>03</span><b>Comparative synthesis</b><em>Axis-by-axis / structural</em></div><div><span>04</span><b>Reproducibility</b><em>9 figures / 20 references</em></div></div></section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <h4>Quick Links</h4>
+            <ul>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="documentation.html">Documentation</a></li>
+              <li><a href="dashboard.html">Dashboard</a></li>
+              <li><a href="reports.html">Reports</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Repositories</h4>
+            <ul>
+              <li><a href="https://github.com/gitdeeper16/QuantumAIConvergence">GitHub</a></li>
+              <li><a href="https://gitlab.com/gitdeeper16/QuantumAIConvergence">GitLab</a></li>
+              <li><a href="https://gitea.com/gitdeeper16/QuantumAIConvergence">Gitea</a></li>
+              <li><a href="https://codeberg.org/gitdeeper16/QuantumAIConvergence">Codeberg</a></li>
+              <li><a href="https://bitbucket.org/gitdeeper16/QuantumAIConvergence">Bitbucket</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Resources</h4>
+            <ul>
+              <li><a href="https://doi.org/10.6084/m9.figshare.35314810">Figshare</a></li>
+              <li><a href="https://doi.org/10.5281/zenodo.25184826">Zenodo</a></li>
+              <li><a href="https://orcid.org/0009-0003-8903-0029">ORCID</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="copyright">© 2026 Quantum-AI Convergence | Samir Baladi | CC BY 4.0</p>
+      </div>
+    </footer>
+    <script>
+const axisData = {
+  actors: {
+    number: '01', title: 'Actors & market structure',
+    summary: 'Who operates inside the layer, and where does value capture sit? Actors are assigned by function in the value chain, not by company size or media presence.',
+    llm: 'Three actor levels; six dimensions of value control and dependency.',
+    quantum: 'A six-level vertical stack; five distinct hardware modalities.',
+    rule: 'Functional classification, not hierarchy.'
+  },
+  value: {
+    number: '02', title: 'Value model & revenue',
+    summary: 'Revenue is not aggregated across actor levels as if it were one number. Sources of income are read by customer type and position in the layer.',
+    llm: 'Revenue spans multiple commercial segments: enterprise, developer, and consumer.',
+    quantum: 'Revenue is more concentrated in government and research; commercial production appears in annealing.',
+    rule: 'Disaggregate revenue before comparing it.'
+  },
+  maturity: {
+    number: '03', title: 'Commercial maturity',
+    summary: 'Maturity is not a composite score. Separate indicators keep the word “mature” from hiding differences in customers, production deployment, revenue diversification, and unit economics.',
+    llm: 'Three indicators are documented; a fourth remains open at broad scale.',
+    quantum: 'Two levels are achieved or partially achieved; two were not achieved within the review scope.',
+    rule: 'Four signals, no single score.'
+  },
+  constraints: {
+    number: '04', title: 'Principal constraints',
+    summary: 'Constraints form an interrelated set, not one bottleneck. We look for convergence across operational, commercial, and technical limitations before naming a principal constraint.',
+    llm: 'Reliability, integration, and inference economics create an interrelated constraint set.',
+    quantum: 'Error correction, execution cost, fabrication, cryogenic packaging, and talent.',
+    rule: 'Convergence across sources is required.'
+  },
+  claims: {
+    number: '05', title: 'Claims vs reality',
+    summary: 'We do not ask whether marketing is generally true or false. We pair a specific claim with the documented reality available for that claim and preserve attribution.',
+    llm: 'The gap is mainly one of capability scope: what a model can do versus what it does reliably.',
+    quantum: 'The gap is mainly one of technological maturity: what the layer may do versus what it does now.',
+    rule: 'Read each claim with its source.'
+  },
+  customer: {
+    number: '06', title: 'Actual customer',
+    summary: 'Customers are classified by the nature of the purchase: production use or proof of concept. A trial or announcement does not automatically mean production adoption.',
+    llm: 'A broad commercial base across enterprise, developer, and consumer customers.',
+    quantum: 'A government and research-dominated base, with a commercial niche in annealing.',
+    rule: 'Purchase nature is the classification test.'
+  }
+};
+
+const axisTabs = document.querySelectorAll('.axis-tab');
+const detail = {
+  number: document.querySelector('.detail-number'),
+  title: document.querySelector('#axis-title'),
+  summary: document.querySelector('#axis-summary'),
+  llm: document.querySelector('#axis-llm'),
+  quantum: document.querySelector('#axis-quantum'),
+  rule: document.querySelector('#axis-rule')
+};
+axisTabs.forEach((tab) => {
+  tab.addEventListener('click', () => {
+    const data = axisData[tab.dataset.axis];
+    if (!data) return;
+    axisTabs.forEach((item) => {
+      const active = item === tab;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-selected', String(active));
+    });
+    detail.number.textContent = data.number;
+    detail.title.textContent = data.title;
+    detail.summary.textContent = data.summary;
+    detail.llm.textContent = data.llm;
+    detail.quantum.textContent = data.quantum;
+    detail.rule.textContent = data.rule;
+  });
+});
+
+const evidencePills = document.querySelectorAll('.evidence-pill');
+const ledgerRows = document.querySelectorAll('.ledger-row[data-source]');
+evidencePills.forEach((pill) => {
+  pill.addEventListener('click', () => {
+    const selected = pill.dataset.evidence;
+    evidencePills.forEach((item) => item.classList.toggle('active', item === pill));
+    ledgerRows.forEach((row) => row.classList.toggle('dimmed', selected !== 'all' && row.dataset.source !== selected));
+  });
+});
+
+const revealItems = document.querySelectorAll('[data-reveal]');
+if ('IntersectionObserver' in window) {
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.14 });
+  revealItems.forEach((item) => revealObserver.observe(item));
+} else {
+  revealItems.forEach((item) => item.classList.add('is-visible'));
+}
+
+document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+  anchor.addEventListener('click', (event) => {
+    const target = document.querySelector(anchor.getAttribute('href'));
+    if (target) {
+      event.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+    </script>
+  </body>
+</html>

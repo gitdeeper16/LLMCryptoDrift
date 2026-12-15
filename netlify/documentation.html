@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0e12">
+  <meta name="description" content="Documentation for Quantum-AI Convergence — the six-axis comparative framework, evidence classification, scope, limitations, and citation record.">
+  <title>Documentation — Quantum-AI Convergence</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <style>
+    :root{--ink:#0b0e12;--panel:#141b21;--panel2:#1a232a;--paper:#e9e4d8;--muted:#a9aaa4;--line:rgba(233,228,216,.15);--strong:rgba(233,228,216,.28);--amber:#f4b860;--cyan:#77d6d4;--red:#e46e5d;--green:#9de1ad;--mono:'IBM Plex Mono','Courier New',monospace;--sans:'Space Grotesk','Tahoma','Arial',sans-serif;--display:Georgia,'Times New Roman',serif}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--sans);overflow-x:hidden}a{color:inherit;text-decoration:none}a:hover{color:var(--amber)}::selection{background:var(--amber);color:var(--ink)}
+    .noise{position:fixed;inset:0;pointer-events:none;z-index:10;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E")}
+    .wrap{width:min(1180px,calc(100% - 64px));margin-inline:auto}.site-header{height:84px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:30px;padding:0 max(32px,calc((100vw - 1180px)/2));background:rgba(11,14,18,.88);backdrop-filter:blur(16px);position:relative;z-index:2}.brand{display:inline-flex;align-items:center;gap:12px}.brand-mark{width:39px;height:39px;border:1px solid var(--amber);display:inline-flex;align-items:center;justify-content:center;gap:2px;color:var(--amber);font:12px var(--mono)}.brand-mark i{width:1px;height:27px;background:var(--amber);display:block;transform:rotate(34deg)}.brand-copy{display:flex;flex-direction:column;gap:3px;text-transform:uppercase;letter-spacing:.07em}.brand-copy strong{font-size:13px}.brand-copy em{font:8px var(--mono);font-style:normal;color:var(--muted);letter-spacing:.03em}.main-nav{display:flex;gap:26px;font:10px var(--mono);color:var(--muted)}.main-nav a{display:flex;gap:7px}.main-nav span{opacity:.5}.header-cta{border:1px solid var(--strong);padding:12px 15px;font:10px var(--mono);white-space:nowrap}.header-cta span{color:var(--amber);margin-left:8px}.header-cta:hover{border-color:var(--amber);background:rgba(244,184,96,.08)}
+    .hero{padding:105px 0 92px;display:grid;grid-template-columns:1.1fr .9fr;gap:10vw;align-items:end;border-bottom:1px solid var(--line)}.eyebrow{font:10px var(--mono);letter-spacing:.12em;color:var(--cyan);margin:0 0 18px}.kicker{font:10px var(--mono);letter-spacing:.11em;color:var(--muted);margin:0 0 28px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-right:8px;box-shadow:0 0 0 5px rgba(244,184,96,.1)}h1,h2,h3,p{margin-top:0}h1,h2{font-family:var(--display);font-weight:400;letter-spacing:-.06em}h1{font-size:clamp(4rem,8vw,7.6rem);line-height:.9;margin-bottom:28px}h1 em,h2 em{color:var(--amber);font-style:normal}.lede{font-size:1.1rem;line-height:1.85;color:var(--muted);max-width:620px}.lede strong{color:var(--paper);font-weight:500}.hero-meta{border-top:1px solid var(--line);padding-top:15px;margin-top:34px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.meta b{display:block;font:25px var(--display);color:var(--amber);font-weight:400}.meta span{font:9px var(--mono);color:var(--muted)}.hero-panel{border:1px solid var(--strong);background:var(--panel);padding:24px;position:relative}.hero-panel:before{content:'DOCS / 01';position:absolute;top:-10px;left:20px;background:var(--ink);padding:0 8px;color:var(--amber);font:9px var(--mono)}.panel-line{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding:14px 0;font:10px var(--mono)}.panel-line:first-child{padding-top:0}.panel-line:last-child{border:0;padding-bottom:0}.panel-line span{color:var(--muted)}.panel-line b{font-weight:500;color:var(--paper);text-align:right}.panel-line .ok{color:var(--green)}
+    .section{padding:105px 0;border-bottom:1px solid var(--line)}.section-head{display:grid;grid-template-columns:1fr .72fr;gap:14vw;align-items:end;margin-bottom:52px}.number{font:10px var(--mono);color:var(--amber);margin-bottom:14px}.section-head h2{font-size:clamp(2.8rem,5vw,5rem);line-height:.96;margin:0}.section-head>p{color:var(--muted);font-size:14px;line-height:1.9;margin:0}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}.box{border:1px solid var(--line);background:var(--panel);padding:27px;min-height:210px}.box h3{font:12px var(--mono);letter-spacing:.1em;color:var(--amber);text-transform:uppercase;margin-bottom:38px}.box p{color:var(--muted);font-size:14px;line-height:1.85;margin-bottom:0}.box p+p{margin-top:22px}.box strong{color:var(--paper);font-weight:500}.box a{color:var(--cyan);border-bottom:1px solid rgba(119,214,212,.3)}.links{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.links a{border:1px solid var(--strong);padding:11px 14px;font:10px var(--mono);color:var(--paper-muted,var(--muted));transition:all .2s ease}.links a:hover{border-color:var(--amber);color:var(--amber);background:rgba(244,184,96,.07)}
+    .axis-table{border-top:1px solid var(--strong)}.axis-row{display:grid;grid-template-columns:70px 1fr 1.5fr;gap:20px;padding:19px 0;border-bottom:1px solid var(--line);align-items:center}.axis-row .axis-no{font:11px var(--mono);color:var(--amber)}.axis-row h3{font-family:var(--display);font-weight:400;font-size:1.5rem;margin:0}.axis-row p{color:var(--muted);font-size:13px;line-height:1.65;margin:0}.table-head{font:9px var(--mono);letter-spacing:.1em;color:var(--muted);padding:15px 0}.evidence-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.evidence-card{border:1px solid var(--line);padding:22px;background:var(--panel);min-height:180px}.evidence-card .code{font:23px var(--mono);color:var(--amber)}.evidence-card h3{font-size:1.5rem;font-weight:400;margin:25px 0 8px}.evidence-card p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}.evidence-card.verification{border-color:rgba(119,214,212,.38)}.evidence-card.verification .code{color:var(--cyan)}.notice{border-left:2px solid var(--red);background:rgba(228,110,93,.06);padding:20px 22px;color:var(--muted);font-size:13px;line-height:1.8;margin-top:20px}.notice strong{color:var(--paper)}
+    .limits{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}.limit{background:var(--ink);padding:23px;min-height:155px;border-top:2px solid var(--line-strong)}.limit:nth-child(1){border-color:var(--green)}.limit:nth-child(2){border-color:var(--cyan)}.limit:nth-child(3){border-color:var(--amber)}.limit:nth-child(4){border-color:var(--red)}.limit span{font:9px var(--mono);color:var(--muted)}.limit h3{font:1.7rem var(--display);font-weight:400;margin:36px 0 8px}.limit p{font-size:12px;line-height:1.7;color:var(--muted);margin:0}.quote{font:clamp(1.8rem,3vw,3.2rem)/1.15 var(--display);letter-spacing:-.04em;color:var(--paper);max-width:850px;margin:0}.quote em{color:var(--amber);font-style:normal}.method-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}.method-strip div{background:var(--panel);padding:20px;min-height:145px}.method-strip b{display:block;font:11px var(--mono);color:var(--cyan);margin-bottom:38px}.method-strip span{display:block;color:var(--muted);font-size:12px;line-height:1.6}
+    footer{border-top:1px solid var(--line);padding:60px 0 28px;background:#080a0c}.footer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;padding-bottom:45px}.footer-col h4{font:10px var(--mono);color:var(--amber);text-transform:uppercase;letter-spacing:.13em;margin:0 0 18px}.footer-col ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}.footer-col a{color:var(--muted);font-size:12px}.footer-col a:hover{color:var(--paper)}.copyright{border-top:1px solid var(--line);padding-top:23px;color:#666b6b;font:9px var(--mono);margin:0}
+    @media(max-width:900px){.site-header{padding:0 24px}.hero,.section-head{grid-template-columns:1fr;gap:45px}.wrap{width:min(100% - 40px,680px)}.two-col,.evidence-grid{grid-template-columns:1fr}.hero-meta{max-width:600px}.method-strip{grid-template-columns:1fr 1fr}}
+    .repo-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}.repo-tree{margin:0;border:1px solid var(--line);background:#080a0c;color:var(--paper);padding:25px;overflow:auto;font:11px/1.8 var(--mono);white-space:pre}.repo-tree .accent{color:var(--amber)}.repo-files{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}.repo-files article{background:var(--panel);padding:20px;min-height:145px}.repo-files b{display:block;color:var(--cyan);font:11px var(--mono);margin-bottom:28px}.repo-files span{display:block;color:var(--muted);font-size:12px;line-height:1.65}.repo-note{color:var(--muted);font-size:12px;line-height:1.75;margin:20px 0 0}.repo-note code{font:11px var(--mono);color:var(--amber)}
+    @media(max-width:600px){.site-header{height:72px;padding:0 18px}.brand-copy em,.header-cta{display:none}.main-nav{margin-left:auto;gap:12px}.main-nav span{display:none}.wrap{width:calc(100% - 36px)}.hero{padding:78px 0 70px}h1{font-size:clamp(3.6rem,17vw,5.8rem)}.hero-meta{grid-template-columns:1fr 1fr}.section{padding:80px 0}.axis-row{grid-template-columns:40px 1fr;gap:12px}.axis-row p{grid-column:2}.limits,.method-strip,.repo-layout{grid-template-columns:1fr}.repo-files{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr 1fr;gap:35px 18px}.footer-col:last-child{grid-column:1/-1}}
+  </style>
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Return to Quantum-AI Convergence home"><span class="brand-mark"><span>Q</span><i></i><span>A</span></span><span class="brand-copy"><strong>Quantum-AI</strong><em>Convergence / Evidence in Motion</em></span></a>
+    <nav class="main-nav" aria-label="Documentation navigation"><a href="#overview">Overview <span>01</span></a><a href="#framework">Framework <span>02</span></a><a href="#evidence">Evidence <span>03</span></a><a href="#repository">Repository <span>REPO</span></a><a href="#author">Citation <span>06</span></a></nav>
+    <a class="header-cta" href="index.html">Back to the cut <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero wrap" id="overview">
+      <div><p class="kicker"><span class="dot"></span> DOCUMENTATION / VERSION 1.0</p><h1>Keep the record<br><em>checkable.</em></h1><p class="lede"><strong>Quantum-AI Convergence</strong> studies the industrial architecture of large language models and quantum computing through a six-axis comparative framework, a two-dimension evidence classification, and bounded claims.</p><div class="hero-meta"><div class="meta"><b>06</b><span>analytical axes</span></div><div class="meta"><b>09</b><span>figure plates</span></div><div class="meta"><b>20</b><span>primary references</span></div><div class="meta"><b>01</b><span>cutoff date</span></div></div></div>
+      <aside class="hero-panel" aria-label="Manuscript status"><div class="panel-line"><span>DOCUMENT</span><b>Full manuscript v1.0</b></div><div class="panel-line"><span>UNIT OF ANALYSIS</span><b>Industrial layer</b></div><div class="panel-line"><span>COMPARISON</span><b>Structural, not technological</b></div><div class="panel-line"><span>EVIDENCE CUTOFF</span><b>14 December 2026</b></div><div class="panel-line"><span>STATUS</span><b class="ok">Complete / bounded</b></div></aside>
+    </section>
+
+    <section class="section" id="question"><div class="wrap"><div class="section-head"><div><div class="number">01</div><p class="eyebrow">Central Question</p><h2>What can the<br><em>record support?</em></h2></div><p>The manuscript asks what a structured, evidence-disciplined analysis reveals about the commercial structures of the LLM and quantum computing layers — and what cannot be inferred about their relationship.</p></div><p class="quote">“A comparison becomes useful when it says <em>which axis</em>, <em>what evidence</em>, and <em>how far the claim travels.</em>”</p></div></section>
+
+    <section class="section" id="framework"><div class="wrap"><div class="section-head"><div><div class="number">02</div><p class="eyebrow">Six-Axis Framework</p><h2>Six cuts.<br><em>One discipline.</em></h2></div><p>Each industrial layer is analysed independently before the comparative synthesis. The framework avoids collapsing commercial maturity into one composite score.</p></div><div class="axis-table"><div class="axis-row table-head"><span>AXIS</span><span>QUESTION</span><span>APPLICATION RULE</span></div><div class="axis-row"><span class="axis-no">01</span><h3>Actors</h3><p>Who operates in the layer, and where does value capture sit? Actors are assigned by function in the value chain.</p></div><div class="axis-row"><span class="axis-no">02</span><h3>Value model</h3><p>How is revenue disaggregated by customer type and actor position?</p></div><div class="axis-row"><span class="axis-no">03</span><h3>Commercial maturity</h3><p>Paying customers, production deployments, revenue diversification, and stable unit economics remain separate indicators.</p></div><div class="axis-row"><span class="axis-no">04</span><h3>Constraints</h3><p>Interrelated constraints are identified; a single principal bottleneck requires source convergence.</p></div><div class="axis-row"><span class="axis-no">05</span><h3>Claims / reality</h3><p>Specific claims or discourse patterns are paired with the documented reality and attributed to their source.</p></div><div class="axis-row"><span class="axis-no">06</span><h3>Actual customer</h3><p>Customers are classified by the nature of purchase: production use or proof of concept.</p></div></div></div></section>
+
+    <section class="section" id="evidence"><div class="wrap"><div class="section-head"><div><div class="number">03</div><p class="eyebrow">Evidence Classification</p><h2>Origin is not<br><em>verification.</em></h2></div><p>The source type tells us where a statement came from. The verification status tells us whether an independent party directly verified that specific claim.</p></div><div class="evidence-grid"><article class="evidence-card"><div class="code">A</div><h3>Peer-reviewed publication</h3><p>Can establish a specific experimental or theoretical result within stated conditions.</p></article><article class="evidence-card"><div class="code">B</div><h3>Regulatory filing</h3><p>Can establish that revenue, a contract, or an activity was formally reported.</p></article><article class="evidence-card"><div class="code">C</div><h3>Company announcement</h3><p>Establishes a claim made by the company; it is not independent verification by itself.</p></article><article class="evidence-card"><div class="code">M</div><h3>Market report</h3><p>Provides an estimate or industry analysis, not experimental evidence of technical performance.</p></article><article class="evidence-card verification"><div class="code">D</div><h3>Independently verified</h3><p>An independent party directly verified the specific claim in question.</p></article><article class="evidence-card verification"><div class="code">—</div><h3>Not independently verified</h3><p>No independent verification was located within the review scope.</p></article></div><div class="notice"><strong>Reading rule:</strong> A category-C announcement cannot be cited as independent verification unless it is marked C + D and the verifying party is named.</div></div></section>
+
+    <section class="section" id="method"><div class="wrap"><div class="section-head"><div><div class="number">04</div><p class="eyebrow">Method / Scope</p><h2>Structural, not<br><em>technological.</em></h2></div><p>The comparison operates at the level of industrial architecture. It does not attempt to rank technologies, forecast a universal trajectory, or treat marketing language as evidence.</p></div><div class="method-strip"><div><b>01 / SOURCES</b><span>Publicly accessible, dated, attributed, and type-classifiable.</span></div><div><b>02 / CODING</b><span>Claims coded as evidence, hypothesis, inference, or research agenda.</span></div><div><b>03 / SYNTHESIS</b><span>Axis-by-axis structural comparison; conflicting sources are reported.</span></div><div><b>04 / REPRODUCIBILITY</b><span>Nine figures, twenty references, and a Claim Registry excerpt.</span></div></div></div></section>
+
+    <section class="section" id="limits"><div class="wrap"><div class="section-head"><div><div class="number">05</div><p class="eyebrow">What This Does Not Claim</p><h2>Stop where<br><em>the record stops.</em></h2></div><p>Bounded negative claims mean that the review did not locate a documented instance within its scope. They do not establish that a phenomenon is absent.</p></div><div class="limits"><article class="limit"><span>NOT A FINDING</span><h3>No assumed convergence</h3><p>The manuscript does not claim that LLM and quantum computing industries are converging.</p></article><article class="limit"><span>NOT A SCORE</span><h3>No maturity composite</h3><p>Commercial indicators are reported separately, not collapsed into one absolute maturity score.</p></article><article class="limit"><span>NOT GENERALITY</span><h3>No universal trajectory</h3><p>Strategic inferences are bounded by the reviewed sources and are not a prediction of what will happen.</p></article><article class="limit"><span>OPEN WORK</span><h3>Hypotheses remain open</h3><p>H1–H5, longitudinal analysis, practitioner interviews, and independent verification remain research opportunities.</p></article></div></div></section>
+
+    <section class="section" id="repository">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="number">REPO</div>
+            <p class="eyebrow">Repository Structure</p>
+            <h2>Follow the<br><em>evidence trail.</em></h2>
+          </div>
+          <p>The repository separates the manuscript, figures, metadata, references, and project governance files so that the record can be inspected, cited, and reproduced without guessing where a claim came from.</p>
+        </div>
+
+        <div class="repo-layout">
+          <pre class="repo-tree" aria-label="Quantum-AI Convergence repository tree">Quantum_AI_Convergence/
+├── <span class="accent">README.md</span>                 ← project overview
+├── AUTHORS.md               ← author and affiliation
+├── CONTRIBUTING.md          ← contribution guidelines
+├── CODE_OF_CONDUCT.md       ← community standards
+├── DEPLOY.md                ← deployment policy
+├── INSTALL.md               ← installation guide
+├── INVENTORY.md             ← repository inventory
+├── LICENSE                  ← CC BY 4.0 + MIT
+├── SECURITY.md              ← security policy
+├── pyproject.toml           ← package metadata
+├── docker-compose.yml       ← manuscript project placeholder
+├── .gitlab-ci.yml           ← CI verification
+├── .pre-commit-config.yaml  ← Markdown hooks
+│
+├── <span class="accent">paper/</span>
+│   ├── industrial_architecture_llm_quantum_v1.0.md
+│   ├── metadata.yml
+│   ├── CITATION.cff
+│   └── README.md
+│
+├── <span class="accent">figures/</span>
+│   ├── fig01_six_axis_framework.png
+│   ├── fig02_evidence_classification.png
+│   ├── fig03_llm_three_levels.png
+│   ├── fig04_llm_constraints.png
+│   ├── fig05_quantum_stack.png
+│   ├── fig06_quantum_maturity_levels.png
+│   ├── fig07_dwave_case_separation.png
+│   ├── fig08_comparative_matrix.png
+│   └── fig09_convergence_status.png
+│
+├── <span class="accent">logs/</span>
+│   └── CHANGELOG.md
+├── sections/                ← optional split sections
+├── references/              ← optional BibTeX exports
+├── drafts/                  ← optional historical drafts
+├── final/                   ← optional submission package
+└── assets/                  ← optional auxiliary files</pre>
+
+          <div>
+            <div class="repo-files">
+              <article><b>MANUSCRIPT</b><span><code>paper/</code> contains the full 759-line manuscript, machine-readable metadata, citation metadata, and manuscript documentation.</span></article>
+              <article><b>FIGURES</b><span><code>figures/</code> contains the nine referenced plates, each tied to a specific section of the comparative framework.</span></article>
+              <article><b>GOVERNANCE</b><span>Contribution, conduct, security, deployment, licensing, and inventory files make the repository inspectable beyond the manuscript itself.</span></article>
+              <article><b>RESEARCH LAYER</b><span><code>references/</code>, <code>sections/</code>, <code>drafts/</code>, and <code>final/</code> support future expansion without changing the evidence record.</span></article>
+            </div>
+            <p class="repo-note">The web presentation is a reading layer over this repository. The source of record remains the manuscript and its cited materials; the landing page and Documentation page are not substitutes for the full paper.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="author">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="number">06</div>
+            <p class="eyebrow">Author / Citation</p>
+            <h2>Cite the record.<br>Keep it checkable.</h2>
+          </div>
+          <p>If you use this manuscript, please cite it as below. Machine-readable metadata is available in the repository (CITATION.cff, metadata.yml).</p>
+        </div>
+
+        <div class="two-col">
+          <article class="box">
+            <h3>Author</h3>
+            <p><strong>Samir Baladi</strong><br>
+            Author and coordinating editor<br>
+            Ronin Institute / Rite of Renaissance</p>
+            <p>Email: <a href="mailto:gitdeeper@gmail.com">gitdeeper@gmail.com</a><br>
+            ORCID: <a href="https://orcid.org/0009-0003-8903-0029">0009-0003-8903-0029</a><br>
+            GitHub: <a href="https://github.com/gitdeeper16">gitdeeper16</a></p>
+          </article>
+
+          <article class="box">
+            <h3>Citation (APA)</h3>
+            <p>Baladi, S. (2026). <em>Industrial Architecture of Two Emerging Technology Layers: A Six-Axis Comparative Framework for LLM and Quantum Computing Industries</em> (Version 1.0). Zenodo. <a href="https://doi.org/10.5281/zenodo.25184826">https://doi.org/10.5281/zenodo.25184826</a></p>
+            <p><strong>DOI (reserved):</strong> 10.5281/zenodo.25184826<br>
+            <strong>Figshare mirror:</strong> <a href="https://doi.org/10.6084/m9.figshare.35314810">10.6084/m9.figshare.35314810</a></p>
+          </article>
+        </div>
+
+        <div class="links">
+          <a href="https://doi.org/10.5281/zenodo.25184826">Zenodo ↗</a>
+          <a href="https://doi.org/10.6084/m9.figshare.35314810">Figshare ↗</a>
+          <a href="https://github.com/gitdeeper16/QuantumAIConvergence">GitHub ↗</a>
+          <a href="https://orcid.org/0009-0003-8903-0029">ORCID ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="documentation.html">Documentation</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="reports.html">Reports</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Repositories</h4>
+          <ul>
+            <li><a href="https://github.com/gitdeeper16/QuantumAIConvergence">GitHub</a></li>
+            <li><a href="https://gitlab.com/gitdeeper16/QuantumAIConvergence">GitLab</a></li>
+            <li><a href="https://gitea.com/gitdeeper16/QuantumAIConvergence">Gitea</a></li>
+            <li><a href="https://codeberg.org/gitdeeper16/QuantumAIConvergence">Codeberg</a></li>
+            <li><a href="https://bitbucket.org/gitdeeper16/QuantumAIConvergence">Bitbucket</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="https://doi.org/10.6084/m9.figshare.35314810">Figshare</a></li>
+            <li><a href="https://doi.org/10.5281/zenodo.25184826">Zenodo</a></li>
+            <li><a href="https://orcid.org/0009-0003-8903-0029">ORCID</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="copyright">© 2026 Quantum-AI Convergence | Samir Baladi | CC BY 4.0</p>
+    </div>
+  </footer>
+</body>
+</html>
