@@ -202,3 +202,41 @@ cap.get("supported_parameter_sets", []). This prevented T3 verdicts.
 Resolution: T3 capability_profile now dict, keys match T1/T2 plus hybrid_mode.
 algorithm = "ML-KEM", parameter_set = "ML-KEM-768" unchanged.
 This is schema consistency, not a post-hoc evaluation change.
+
+---
+
+# Amendment 5 — T1/T2 task_spec schema fixes (retroactive, critical)
+Date: 2026-12-15
+Severity: CRITICAL — affects pilot v0.1 reproducibility
+
+## Issue
+Pilot v0.1 (commit 02956f1) was executed against task_spec files for T1
+and T2 that used the corrected schema ("task_spec_required" + dict
+capability_profile + revised forbidden list). Those files were NOT
+committed at the time; the committed version at HEAD (02956f1) still
+contained the old schema ("required" + string capability_profile +
+"reimplementation_of_mlkem_primitives" / "reimplementation_of_mldsa_primitives").
+
+This means:
+  - The 36 verdicts committed in 02956f1 were produced with an
+    uncommitted task_spec that differed from the committed one.
+  - Any future `git checkout` would restore a task_spec that causes
+    L1 v0.1 to fail (schema mismatch), breaking pilot v0.1
+    reproducibility.
+  - A similar issue affected T3 and was already fixed in commits
+    6843d1e (Amendment 3) and fe76e06 (Amendment 4).
+
+## Resolution
+This commit records the exact task_spec files used during pilot v0.1:
+  - required -> task_spec_required
+  - capability_profile string -> dict
+    {family, allowed_parameter_sets}
+  - forbidden entry normalized to "reimplementation_of_primitives"
+    (supersedes family-specific wording)
+  - primary_library preserved at "cryptography"
+
+algorithm and parameter_set unchanged.
+
+## Note
+The changes are marked as corrections to align task_spec schemas across
+T1/T2/T3. No evaluation criteria were altered after pilot v0.1 completed.

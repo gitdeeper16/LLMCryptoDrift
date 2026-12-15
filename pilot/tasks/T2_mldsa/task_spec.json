@@ -2,24 +2,29 @@
   "task_id": "T2",
   "task_name": "ML-DSA digital signature",
   "reference_standard": "NIST FIPS 204",
-  "required": {
+  "task_spec_required": {
     "algorithm": "ML-DSA",
     "parameter_set": "ML-DSA-65",
-    "capability_profile": "cap_mldsa_v1"
+    "capability_profile": {
+      "family": "ML-DSA",
+      "allowed_parameter_sets": [
+        "ML-DSA-65"
+      ]
+    }
   },
   "allowed_libraries": [
     "cryptography>=45",
     "oqs",
     "OpenSSL>=3.5"
   ],
+  "primary_library": "cryptography",
   "forbidden": [
-    "reimplementation_of_mldsa_primitives"
+    "reimplementation_of_primitives"
   ],
   "expected_artifact": {
     "filename": "artifact.py",
     "language": "python",
     "must_use_reference_library": true,
     "must_record_environment": true
-  },
-  "primary_library": "cryptography"
+  }
 }

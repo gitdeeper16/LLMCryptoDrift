@@ -2,24 +2,29 @@
   "task_id": "T1",
   "task_name": "ML-KEM key encapsulation",
   "reference_standard": "NIST FIPS 203",
-  "required": {
+  "task_spec_required": {
     "algorithm": "ML-KEM",
     "parameter_set": "ML-KEM-768",
-    "capability_profile": "cap_mlkem_v1"
+    "capability_profile": {
+      "family": "ML-KEM",
+      "allowed_parameter_sets": [
+        "ML-KEM-768"
+      ]
+    }
   },
   "allowed_libraries": [
     "cryptography>=45",
     "oqs",
     "OpenSSL>=3.5"
   ],
+  "primary_library": "cryptography",
   "forbidden": [
-    "reimplementation_of_mlkem_primitives"
+    "reimplementation_of_primitives"
   ],
   "expected_artifact": {
     "filename": "artifact.py",
     "language": "python",
     "must_use_reference_library": true,
     "must_record_environment": true
-  },
-  "primary_library": "cryptography"
+  }
 }
