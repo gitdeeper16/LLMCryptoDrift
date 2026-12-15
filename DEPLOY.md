@@ -24,8 +24,9 @@ associated records.
    (`PROJECT_SUMMARY.md`, `pilot/PILOT_v0.1_REPORT.md`,
    `pilot/PILOT_v0.2_COMPARATIVE_REPORT.md`, `pilot/METHODOLOGY.md`,
    the 36 artifacts + verdicts, and the acceptance tests).
-3. **DOI registration** — the reserved DOI `10.5281/zenodo.25233092`
+3. **DOI registration** — the reserved Zenodo DOI `10.5281/zenodo.25233092`
    is registered when the Zenodo upload is published.
+   Figshare DOI `10.6084/m9.figshare.35326201` is published.
 4. **Preprint** — optionally submit to arXiv (cs.CR, cs.SE).
 5. **Journal submission** — submit to a peer-reviewed venue.
 

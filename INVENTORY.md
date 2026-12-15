@@ -100,6 +100,7 @@ for the transition matrix and findings.
 | Platform | Identifier | Status |
 |----------|-----------|--------|
 | **Zenodo** | 10.5281/zenodo.25233092 | Reserved (registered at publication) |
+| **Figshare** | 10.6084/m9.figshare.35326201 | Published |
 | **GitHub Release** | (pending) | — |
 | **arXiv** | — | Not submitted |
 | **OSF Preprints** | — | Not submitted |
