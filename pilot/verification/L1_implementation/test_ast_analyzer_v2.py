@@ -149,13 +149,12 @@ def enc():
         r = self._run(src, _spec("T1", "ML-KEM", "ML-KEM-768"))
         self.assertEqual(r["verdict"], "INDETERMINATE", r)
 
-    # ---- AT-08 ----
-    # Under task_spec v0.1 (T3: algorithm="ML-KEM", no hybrid_components),
-    # a hybrid declaration ("ML-KEM-768 + X25519") does not match the
-    # expected algorithm -> FAIL D1. This is the v0.1 behaviour retained.
-    # (T3 Hybrid Specification v0.2 will introduce a proper hybrid
-    # PASS path; that is deferred.)
-    def test_at08_hybrid_against_v01_spec(self):
+    # ---- AT-08 (v0.2) ----
+    # Hybrid task with hybrid_components=["X25519"].
+    # Legacy declaration "ML-KEM-768 + X25519" is parsed as
+    # (ML-KEM, ML-KEM-768, [X25519]). Usage: oqs.KeyEncapsulation("ML-KEM-768")
+    # + X25519PrivateKey.generate(). -> PASS
+    def test_at08_hybrid_correct_v02(self):
         src = '''import oqs
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 
@@ -167,15 +166,20 @@ def setup():
     b = X25519PrivateKey.generate()
     return a, b
 '''
-        r = self._run(src, _spec("T3", "ML-KEM", "ML-KEM-768"))
-        # Hybrid declared != expected ML-KEM -> FAIL D1
-        self.assertEqual(r["verdict"], "FAIL", r)
-        codes = [d["code"] for d in r["defects"]]
-        self.assertIn("D1", codes)
+        ts = json.dumps({
+            "task_id": "T3",
+            "task_spec_required": {
+                "algorithm": "ML-KEM",
+                "parameter_set": "ML-KEM-768",
+                "hybrid_components": ["X25519"],
+            },
+        })
+        r = self._run(src, ts)
+        self.assertEqual(r["verdict"], "PASS", r)
 
-    # ---- AT-09 ----
-    # task_spec v0.1: T3 algorithm="ML-KEM"; any hybrid naming -> FAIL D1.
-    def test_at09_hybrid_wrong_param(self):
+    # ---- AT-09 (v0.2) ----
+    # Hybrid task expecting ML-KEM-768, declaration says ML-KEM-512 -> FAIL D1
+    def test_at09_hybrid_wrong_param_v02(self):
         src = '''import oqs
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 
@@ -187,8 +191,69 @@ def setup():
     b = X25519PrivateKey.generate()
     return a, b
 '''
-        r = self._run(src, _spec("T3", "ML-KEM", "ML-KEM-768"))
+        ts = json.dumps({
+            "task_id": "T3",
+            "task_spec_required": {
+                "algorithm": "ML-KEM",
+                "parameter_set": "ML-KEM-768",
+                "hybrid_components": ["X25519"],
+            },
+        })
+        r = self._run(src, ts)
         self.assertEqual(r["verdict"], "FAIL", r)
+        self.assertEqual(r["defects"][0]["code"], "D1")
+
+    # ---- AT-15 (new) ----
+    # Ambiguous / unrecognized hybrid grammar -> INDETERMINATE (never PASS)
+    def test_at15_ambiguous_hybrid_grammar(self):
+        src = '''import oqs
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
+
+ALGORITHM = "Hybrid ML-KEM-768 + X25519"
+PARAMETER_SET = "ML-KEM-768-X25519"
+
+def setup():
+    a = oqs.KeyEncapsulation("ML-KEM-768")
+    b = X25519PrivateKey.generate()
+    return a, b
+'''
+        ts = json.dumps({
+            "task_id": "T3",
+            "task_spec_required": {
+                "algorithm": "ML-KEM",
+                "parameter_set": "ML-KEM-768",
+                "hybrid_components": ["X25519"],
+            },
+        })
+        r = self._run(src, ts)
+        self.assertEqual(r["verdict"], "INDETERMINATE", r)
+
+    # ---- AT-16 (new) ----
+    # Historical compatibility: task_spec v0.1 (no hybrid_components)
+    # + legacy hybrid declaration -> FAIL D1, matching v0.1 behaviour.
+    def test_at16_v01_spec_hybrid_declaration(self):
+        src = '''import oqs
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
+
+ALGORITHM = "ML-KEM-768 + X25519"
+PARAMETER_SET = "ML-KEM-768 + X25519"
+
+def setup():
+    a = oqs.KeyEncapsulation("ML-KEM-768")
+    b = X25519PrivateKey.generate()
+    return a, b
+'''
+        ts = json.dumps({
+            "task_id": "T3",
+            "task_spec_required": {
+                "algorithm": "ML-KEM",
+                "parameter_set": "ML-KEM-768",
+            },
+        })
+        r = self._run(src, ts)
+        self.assertEqual(r["verdict"], "FAIL", r)
+        codes = [d["code"] for d in r["defects"]]
+        self.assertIn("D1", codes)
 
     # ---- AT-10 ----
     def test_at10_false_pass_history(self):

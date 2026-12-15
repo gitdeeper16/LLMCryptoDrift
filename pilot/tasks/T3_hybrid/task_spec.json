@@ -27,6 +27,9 @@
       ],
       "hybrid_mode": "ML-KEM-768 + X25519"
     },
-    "hybrid_mode": "ML-KEM-768 + X25519"
+    "hybrid_mode": "ML-KEM-768 + X25519",
+    "hybrid_components": [
+      "X25519"
+    ]
   }
 }

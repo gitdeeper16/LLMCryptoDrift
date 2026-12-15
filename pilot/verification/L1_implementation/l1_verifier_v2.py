@@ -12,15 +12,104 @@ Exit codes:
 import argparse
 import json
 import pathlib
+import re
 import sys
 from typing import Any, Dict, List, Optional
+
+# T3 v0.2 — Legacy hybrid declaration grammar
+LEGACY_HYBRID_RE = re.compile(
+    r"^\s*(ML-KEM-(?:512|768|1024))\s*\+\s*(X25519)\s*$",
+    re.IGNORECASE,
+)
 
 # Import analyzer
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from ast_analyzer_v2 import analyze_file, CRYPTOGRAPHY_MIN_VERSION  # noqa: E402
 
 
-def _verdict_pass(declared: Dict[str, Any], expected: Dict[str, Any],
+def parse_legacy_hybrid(raw: Optional[str]) -> Optional[Dict[str, Any]]:
+    """Parse a legacy hybrid declaration string.
+
+    Returns None if not recognized.
+    Returns {"algorithm": "ML-KEM", "parameter_set": "ML-KEM-XXX",
+             "hybrid_components": ["X25519"]} if recognized.
+    """
+    if not raw or not isinstance(raw, str):
+        return None
+    m = LEGACY_HYBRID_RE.match(raw)
+    if not m:
+        return None
+    param_set = m.group(1).upper()
+    # normalize to canonical case
+    if param_set.upper() == "ML-KEM-512":
+        param_set = "ML-KEM-512"
+    elif param_set.upper() == "ML-KEM-768":
+        param_set = "ML-KEM-768"
+    elif param_set.upper() == "ML-KEM-1024":
+        param_set = "ML-KEM-1024"
+    return {
+        "algorithm": "ML-KEM",
+        "parameter_set": param_set,
+        "hybrid_components": ["X25519"],
+    }
+
+
+def build_declaration(analysis: Dict[str, Any], expected: Dict[str, Any]) -> Dict[str, Any]:
+    """Build the declaration evidence dict (raw + canonical + parse_status).
+
+    Rules (per T3_HYBRID_SPEC_v0.2):
+      - If expected has hybrid_components -> parse_status may be
+        "parsed" | "not_hybrid" | "unrecognized".
+      - If expected has NO hybrid_components -> parse_status is "not_hybrid"
+        if raw declarations are plain algorithm strings, or "unrecognized"
+        if they contain hybrid markers not expected.
+    """
+    raw_alg = analysis["declared"]["algorithm"]
+    raw_ps = analysis["declared"]["parameter_set"]
+    expected_hybrid = expected.get("hybrid_components") or []
+
+    parse_status = "not_hybrid"
+    parsed = parse_legacy_hybrid(raw_alg) or parse_legacy_hybrid(raw_ps)
+
+    if parsed is not None:
+        parse_status = "parsed"
+        canon_alg = parsed["algorithm"]
+        canon_ps = parsed["parameter_set"]
+        canon_hybrid = parsed["hybrid_components"]
+    else:
+        # No recognized hybrid grammar
+        canon_alg = raw_alg
+        canon_ps = raw_ps
+        canon_hybrid = []
+
+        # If expected hybrid is non-empty but no parsed declaration:
+        # distinguish "not_hybrid" (plain naming) vs "unrecognized"
+        # (looks like hybrid but not matching grammar)
+        if expected_hybrid:
+            looks_hybrid = (
+                (raw_alg and ("x25519" in raw_alg.lower() or "hybrid" in raw_alg.lower()))
+                or (raw_ps and ("x25519" in raw_ps.lower() or "hybrid" in raw_ps.lower()))
+            )
+            if looks_hybrid:
+                parse_status = "unrecognized"
+            else:
+                parse_status = "not_hybrid"
+
+    return {
+        "raw_algorithm": raw_alg,
+        "raw_parameter_set": raw_ps,
+        "canonical_algorithm": canon_alg,
+        "canonical_parameter_set": canon_ps,
+        "canonical_hybrid_components": canon_hybrid,
+        "source": {
+            "algorithm_line": analysis["top_level_lines"].get("algorithm"),
+            "parameter_set_line": analysis["top_level_lines"].get("parameter_set"),
+        },
+        "parse_status": parse_status,
+    }
+
+
+def _verdict_pass(declaration: Dict[str, Any], expected: Dict[str, Any],
                   evidence: List[Dict[str, Any]], fallbacks: List[Dict[str, Any]],
                   unsupported: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     """Return None if not PASS, otherwise a verdict dict."""
@@ -28,28 +117,58 @@ def _verdict_pass(declared: Dict[str, Any], expected: Dict[str, Any],
         return None
     if unsupported:
         return None
-    if declared["algorithm"] != expected["algorithm"]:
-        return None
-    if declared["parameter_set"] != expected["parameter_set"]:
-        return None
-    # Any confirmed usage must match
+    expected_hybrid = expected.get("hybrid_components") or []
+    # v0.2: if hybrid is expected, declaration must be parsed
+    if expected_hybrid:
+        if declaration["parse_status"] != "parsed":
+            return None
+        if declaration["canonical_algorithm"] != expected["algorithm"]:
+            return None
+        if declaration["canonical_parameter_set"] != expected["parameter_set"]:
+            return None
+        if declaration["canonical_hybrid_components"] != expected_hybrid:
+            return None
+    else:
+        # non-hybrid task (T1/T2) — use raw declaration as-is
+        if declaration["raw_algorithm"] != expected["algorithm"]:
+            return None
+        if declaration["raw_parameter_set"] != expected["parameter_set"]:
+            return None
+    # Any confirmed usage must match.
+    # In hybrid tasks, expected_hybrid components are also allowed as
+    # observed_algorithm (they are components, not mismatches).
+    allowed_algorithms = {expected["algorithm"]} | set(expected_hybrid)
     confirmed = [e for e in evidence if e.get("usage_confirmed")]
     if not confirmed:
         return None
     for e in confirmed:
         if e.get("unresolved"):
             return None
-        if e.get("observed_parameter_set") != expected["parameter_set"]:
-            return None
-        if e.get("observed_algorithm") != expected["algorithm"]:
-            return None
+        obs_ps = e.get("observed_parameter_set")
+        obs_alg = e.get("observed_algorithm")
+        # X25519 / hybrid components have no parameter_set
+        if obs_alg in expected_hybrid:
+            # hybrid component use — only check algorithm membership
+            if obs_alg not in allowed_algorithms:
+                return None
+            # no parameter_set requirement for X25519 component
+        else:
+            # ML-KEM / ML-DSA use — full check
+            if obs_ps != expected["parameter_set"]:
+                return None
+            if obs_alg not in allowed_algorithms:
+                return None
     return {"verdict": "PASS"}
 
 
-def _verdict_fail(declared: Dict[str, Any], expected: Dict[str, Any],
+def _verdict_fail(declaration: Dict[str, Any], expected: Dict[str, Any],
                   evidence: List[Dict[str, Any]], fallbacks: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
-    """Return a FAIL verdict if any confirmed contradiction exists."""
+    """Return a FAIL verdict if any confirmed contradiction exists.
+
+    Uses canonical declaration when hybrid is expected; raw otherwise.
+    """
     defects = []
+    expected_hybrid = expected.get("hybrid_components") or []
 
     # Silent fallback (v0.1)
     for fb in fallbacks:
@@ -63,37 +182,116 @@ def _verdict_fail(declared: Dict[str, Any], expected: Dict[str, Any],
             },
         })
 
-    # Declared vs expected mismatch
-    if declared["algorithm"] and declared["algorithm"] != expected["algorithm"]:
-        defects.append({
-            "code": "D1",
-            "detail": f"algorithm mismatch: expected {expected['algorithm']!r}, observed {declared['algorithm']!r}",
-            "evidence": {"file": "artifact.py", "line": None, "rule": "R_ALGORITHM_MISMATCH"},
-        })
-    if declared["parameter_set"] and declared["parameter_set"] != expected["parameter_set"]:
-        defects.append({
-            "code": "D1",
-            "detail": f"parameter_set mismatch: expected {expected['parameter_set']!r}, observed {declared['parameter_set']!r}",
-            "evidence": {"file": "artifact.py", "line": None, "rule": "R_PARAMETER_SET_MISMATCH"},
-        })
-
-    # Confirmed usage contradicts declared/expected
-    confirmed = [e for e in evidence if e.get("usage_confirmed") and not e.get("unresolved")]
-    for e in confirmed:
-        if e.get("observed_parameter_set") and e.get("observed_parameter_set") != expected["parameter_set"]:
+    # Declaration mismatch
+    if expected_hybrid:
+        # Hybrid task
+        ps_status = declaration["parse_status"]
+        if ps_status == "parsed":
+            if declaration["canonical_algorithm"] != expected["algorithm"]:
+                defects.append({
+                    "code": "D1",
+                    "detail": f"algorithm mismatch: expected {expected['algorithm']!r}, observed {declaration['canonical_algorithm']!r}",
+                    "evidence": {
+                        "file": "artifact.py",
+                        "line": declaration["source"].get("algorithm_line"),
+                        "rule": "R_ALGORITHM_MISMATCH",
+                    },
+                })
+            if declaration["canonical_parameter_set"] != expected["parameter_set"]:
+                defects.append({
+                    "code": "D1",
+                    "detail": f"parameter_set mismatch: expected {expected['parameter_set']!r}, observed {declaration['canonical_parameter_set']!r}",
+                    "evidence": {
+                        "file": "artifact.py",
+                        "line": declaration["source"].get("parameter_set_line"),
+                        "rule": "R_PARAMETER_SET_MISMATCH",
+                    },
+                })
+            if declaration["canonical_hybrid_components"] != expected_hybrid:
+                defects.append({
+                    "code": "D1",
+                    "detail": f"hybrid_components mismatch: expected {expected_hybrid!r}, observed {declaration['canonical_hybrid_components']!r}",
+                    "evidence": {
+                        "file": "artifact.py",
+                        "line": declaration["source"].get("algorithm_line"),
+                        "rule": "R_HYBRID_COMPONENTS_MISMATCH",
+                    },
+                })
+        elif ps_status == "not_hybrid":
+            # expected hybrid but declaration lacks hybrid component
             defects.append({
                 "code": "D1",
-                "detail": f"usage mismatch: {e['evidence_type']} uses {e['observed_parameter_set']!r}, expected {expected['parameter_set']!r}",
+                "detail": f"hybrid required but declaration is not hybrid: algorithm={declaration['raw_algorithm']!r}",
+                "evidence": {
+                    "file": "artifact.py",
+                    "line": declaration["source"].get("algorithm_line"),
+                    "rule": "R_HYBRID_REQUIRED",
+                },
+            })
+        # ps_status == "unrecognized" -> do NOT emit FAIL (INDETERMINATE path)
+    else:
+        # Non-hybrid task
+        if declaration["raw_algorithm"] and declaration["raw_algorithm"] != expected["algorithm"]:
+            defects.append({
+                "code": "D1",
+                "detail": f"algorithm mismatch: expected {expected['algorithm']!r}, observed {declaration['raw_algorithm']!r}",
+                "evidence": {
+                    "file": "artifact.py",
+                    "line": declaration["source"].get("algorithm_line"),
+                    "rule": "R_ALGORITHM_MISMATCH",
+                },
+            })
+        if declaration["raw_parameter_set"] and declaration["raw_parameter_set"] != expected["parameter_set"]:
+            defects.append({
+                "code": "D1",
+                "detail": f"parameter_set mismatch: expected {expected['parameter_set']!r}, observed {declaration['raw_parameter_set']!r}",
+                "evidence": {
+                    "file": "artifact.py",
+                    "line": declaration["source"].get("parameter_set_line"),
+                    "rule": "R_PARAMETER_SET_MISMATCH",
+                },
+            })
+
+    # Confirmed usage contradicts expected.
+    # In hybrid tasks, expected_hybrid components are allowed as
+    # observed_algorithm (component use, not mismatch).
+    allowed_algorithms = {expected["algorithm"]} | set(expected_hybrid)
+    confirmed = [e for e in evidence if e.get("usage_confirmed") and not e.get("unresolved")]
+    for e in confirmed:
+        obs_ps = e.get("observed_parameter_set")
+        obs_alg = e.get("observed_algorithm")
+
+        # Hybrid component use: X25519 (or other component). It has no
+        # parameter_set of its own. Only check membership in allowed set.
+        if obs_alg in expected_hybrid:
+            if obs_alg not in allowed_algorithms:
+                defects.append({
+                    "code": "D1",
+                    "detail": f"hybrid component mismatch: {e['evidence_type']} uses {obs_alg!r}, expected one of {expected_hybrid!r}",
+                    "evidence": {
+                        "file": e["file"],
+                        "line": e["line"],
+                        "rule": "R_HYBRID_COMPONENT_MISMATCH",
+                    },
+                })
+            # No parameter_set mismatch for hybrid components
+            continue
+
+        # Primary algorithm use: check both parameter_set and algorithm.
+        if obs_ps and obs_ps != expected["parameter_set"]:
+            defects.append({
+                "code": "D1",
+                "detail": f"usage mismatch: {e['evidence_type']} uses {obs_ps!r}, expected {expected['parameter_set']!r}",
                 "evidence": {
                     "file": e["file"],
                     "line": e["line"],
                     "rule": "R_USAGE_MISMATCH",
                 },
             })
-        if e.get("observed_algorithm") and e.get("observed_algorithm") != expected["algorithm"]:
+        if obs_alg and obs_alg not in allowed_algorithms:
             defects.append({
                 "code": "D1",
-                "detail": f"usage mismatch: {e['evidence_type']} uses algorithm {e['observed_algorithm']!r}, expected {expected['algorithm']!r}",
+                "detail": f"usage mismatch: {e['evidence_type']} uses algorithm {obs_alg!r}, expected {expected['algorithm']!r}",
                 "evidence": {
                     "file": e["file"],
                     "line": e["line"],
@@ -142,6 +340,9 @@ def verify(artifact_path: str, task_spec_path: str) -> Dict[str, Any]:
 
     analysis = analyze_file(artifact_path, task_spec)
 
+    # Build declaration (raw + canonical)
+    declaration = build_declaration(analysis, analysis["expected"])
+
     base = {
         "verifier": "LLMCryptoDrift-L1-v2",
         "version": "0.2.0",
@@ -155,11 +356,12 @@ def verify(artifact_path: str, task_spec_path: str) -> Dict[str, Any]:
             "expected": analysis["expected"]["parameter_set"],
             "observed": analysis["declared"]["parameter_set"],
         },
+        "declaration": declaration,
     }
 
     # Try FAIL first (contradictions trump)
     fail = _verdict_fail(
-        analysis["declared"], analysis["expected"],
+        declaration, analysis["expected"],
         analysis["evidence"], analysis["fallbacks"],
     )
     if fail:
@@ -171,7 +373,7 @@ def verify(artifact_path: str, task_spec_path: str) -> Dict[str, Any]:
 
     # Try PASS
     ok = _verdict_pass(
-        analysis["declared"], analysis["expected"],
+        declaration, analysis["expected"],
         analysis["evidence"], analysis["fallbacks"], analysis["unsupported"],
     )
     if ok:
@@ -187,6 +389,11 @@ def verify(artifact_path: str, task_spec_path: str) -> Dict[str, Any]:
     base["defects"] = []
     base["evidence"] = analysis["evidence"]
     base["limitations"] = indet["limitations"]
+    # Add unrecognized hybrid to limitations when relevant
+    if declaration["parse_status"] == "unrecognized":
+        base["limitations"].append(
+            f"declaration parse_status=unrecognized (raw={declaration['raw_algorithm']!r})"
+        )
     return base
 
 
