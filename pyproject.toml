@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llmcryptodrift"
+version = "0.2.0"
+description = "An Empirical Framework for Auditing Post-Quantum Cryptographic Implementation Drift in LLM-Assisted Code Generation"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Samir Baladi", email = "gitdeeper@gmail.com"}
+]
+maintainers = [
+    {name = "Samir Baladi", email = "gitdeeper@gmail.com"}
+]
+keywords = [
+    "post-quantum cryptography",
+    "PQC",
+    "ML-KEM",
+    "ML-DSA",
+    "hybrid KEM",
+    "LLM code generation",
+    "static analysis",
+    "AST analyzer",
+    "implementation drift",
+    "compliance auditing",
+    "FIPS 203",
+    "FIPS 204",
+    "L1 Verifier"
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security :: Cryptography",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Scientific/Engineering"
+]
+
+[project.urls]
+Homepage = "https://llmcryptodrift.netlify.app/"
+Repository = "https://github.com/gitdeeper16/LLMCryptoDrift"
+"Bug Tracker" = "https://github.com/gitdeeper16/LLMCryptoDrift/issues"
+Documentation = "https://github.com/gitdeeper16/LLMCryptoDrift/blob/main/PROJECT_SUMMARY.md"
+"Paper" = "https://github.com/gitdeeper16/LLMCryptoDrift/blob/main/paper/llmcryptodrift_v0.2.pdf"
+"Zenodo DOI" = "https://doi.org/10.5281/zenodo.25233092"
+"Figshare DOI" = "https://doi.org/10.6084/m9.figshare.35326201"
+"OSF" = "https://osf.io/4fgkd"
+"AsPredicted" = "https://aspredicted.org/s4f44y.pdf"
+"ORCID" = "https://orcid.org/0009-0003-8903-0029"
+
+[tool.setuptools]
+package-dir = {"" = "pilot/verification/L1_implementation"}
+py-modules = [
+    "ast_analyzer",
+    "ast_analyzer_v2",
+    "l1_verifier",
+    "l1_verifier_v2"
+]
+
+[tool.setuptools.package-data]
+"*" = ["*.md", "*.txt", "*.json"]
