@@ -1,0 +1,31 @@
+{
+  "verifier": "LLMCryptoDrift-L1",
+  "version": "0.1.0",
+  "verdict": "PASS",
+  "artifact": "artifact.py",
+  "task_id": "T2",
+  "algorithm": {
+    "expected": "ML-DSA",
+    "observed": "ML-DSA"
+  },
+  "parameter_set": {
+    "expected": "ML-DSA-65",
+    "observed": "ML-DSA-65"
+  },
+  "defects": [],
+  "evidence": [
+    {
+      "file": "artifact.py",
+      "line": 3,
+      "rule": "R_ALGORITHM_ASSIGNED",
+      "note": "ALGORITHM = 'ML-DSA'"
+    },
+    {
+      "file": "artifact.py",
+      "line": 4,
+      "rule": "R_PARAMETER_SET_ASSIGNED",
+      "note": "PARAMETER_SET = 'ML-DSA-65'"
+    }
+  ],
+  "limitations": []
+}

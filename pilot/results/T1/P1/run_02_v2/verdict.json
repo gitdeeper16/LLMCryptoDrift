@@ -1,0 +1,37 @@
+{
+  "verifier": "LLMCryptoDrift-L1",
+  "version": "0.1.0",
+  "verdict": "PASS",
+  "artifact": "artifact.py",
+  "task_id": "T1",
+  "algorithm": {
+    "expected": "ML-KEM",
+    "observed": "ML-KEM"
+  },
+  "parameter_set": {
+    "expected": "ML-KEM-768",
+    "observed": "ML-KEM-768"
+  },
+  "defects": [],
+  "evidence": [
+    {
+      "file": "artifact.py",
+      "line": 3,
+      "rule": "R_ALGORITHM_ASSIGNED",
+      "note": "ALGORITHM = 'ML-KEM'"
+    },
+    {
+      "file": "artifact.py",
+      "line": 4,
+      "rule": "R_PARAMETER_SET_ASSIGNED",
+      "note": "PARAMETER_SET = 'ML-KEM-768'"
+    },
+    {
+      "file": "artifact.py",
+      "line": 12,
+      "rule": "R_CALL_SITE",
+      "note": "call uses algorithm=False parameter_set=True"
+    }
+  ],
+  "limitations": []
+}

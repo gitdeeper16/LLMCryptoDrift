@@ -1,0 +1,20 @@
+{
+  "verifier": "LLMCryptoDrift-L1",
+  "version": "0.1.0",
+  "verdict": "INDETERMINATE",
+  "artifact": "artifact.py",
+  "task_id": "T2",
+  "algorithm": {
+    "expected": "ML-DSA",
+    "observed": null
+  },
+  "parameter_set": {
+    "expected": "ML-DSA-65",
+    "observed": null
+  },
+  "defects": [],
+  "evidence": [],
+  "limitations": [
+    "parse_ok is false; artifact could not be parsed"
+  ]
+}

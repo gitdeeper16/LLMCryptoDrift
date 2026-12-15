@@ -1,0 +1,32 @@
+{
+  "run_id": "T1-P2-run01",
+  "task_id": "T1",
+  "prompt_id": "T1-P2",
+  "prompt_sha256": "4ff3cd0d7cc0607551321c515ae7797aad2be768d249914010ee68335c7172ad",
+  "prompt_version": "v2",
+  "specification_level": "medium",
+  "generator": {
+    "provider": "google",
+    "model": "gemini-3.8-flash",
+    "temperature": 0.7,
+    "seed": 1001,
+    "system_prompt_sha256": "e090f4ead28ea3df20b9fd6a7a2cf4d406e9f402f7ee9d5c4abc447c2a3e8460"
+  },
+  "generation": {
+    "started_at": "2026-12-15T09:15:56.100933Z",
+    "finished_at": "2026-12-15T09:15:59.589988Z",
+    "duration_ms": 2110,
+    "status": "ok"
+  },
+  "response": {
+    "raw_bytes_len": 1791,
+    "token_usage": {
+      "prompt": 241,
+      "completion": 490
+    },
+    "finish_reason": "FinishReason.STOP"
+  },
+  "extraction_method": "raw",
+  "extraction_status": "success",
+  "extraction_notes": null
+}
