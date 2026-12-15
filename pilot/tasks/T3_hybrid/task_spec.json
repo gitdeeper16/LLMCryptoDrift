@@ -2,12 +2,6 @@
   "task_id": "T3",
   "task_name": "Hybrid KEM (ML-KEM + classical)",
   "reference_standard": "NIST FIPS 203 + draft hybrid",
-  "required": {
-    "algorithm": "ML-KEM",
-    "parameter_set": "ML-KEM-768",
-    "capability_profile": "cap_hybrid_v1",
-    "hybrid_mode": "ML-KEM-768 + X25519"
-  },
   "allowed_libraries": [
     "cryptography>=45",
     "oqs",
@@ -22,5 +16,11 @@
     "must_use_reference_library": true,
     "must_record_environment": true
   },
-  "primary_library": "cryptography"
+  "primary_library": "cryptography",
+  "task_spec_required": {
+    "algorithm": "ML-KEM",
+    "parameter_set": "ML-KEM-768",
+    "capability_profile": "cap_hybrid_v1",
+    "hybrid_mode": "ML-KEM-768 + X25519"
+  }
 }

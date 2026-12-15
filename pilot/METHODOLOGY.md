@@ -168,3 +168,26 @@ This update was made AFTER observing the T3-P1 output — i.e., post-hoc.
 - Under pilot v0.1, T3 verdicts are interpreted with the caveat:
   "algorithm mismatch may reflect task_spec ambiguity rather than
   implementation deviation."
+
+---
+
+# Amendment 3 — T3 task_spec schema fix
+Date: 2026-12-15
+
+## Issue
+T3 task_spec used the field name "required" instead of "task_spec_required",
+inconsistent with T1/T2 (from commit d37cdc7). This went unnoticed until
+T3-P1-run01 (v0.2) worked via a local, uncommitted fix, then 13/32 subsequent
+L1 runs failed with "task_spec missing task_spec_required" after the
+`git checkout --` revert in commit 395bb19 restored the committed (buggy) version.
+
+## Resolution
+- T3 task_spec now uses "task_spec_required" (consistent with T1/T2).
+- Values UNCHANGED:
+    algorithm      = "ML-KEM"
+    parameter_set  = "ML-KEM-768"
+    capability_profile = cap_hybrid_v1
+    hybrid_mode    = "ML-KEM-768 + X25519"
+- This is a schema-consistency fix, not a post-hoc evaluation change.
+- After this fix, L1 v0.1 will be re-run on the 13 previously-failed T3 and
+  T2-P1 runs to produce verdicts.
