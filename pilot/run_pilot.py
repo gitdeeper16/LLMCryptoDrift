@@ -18,17 +18,17 @@ def _load_system_prompt(root):
     sp = root / "pilot" / "prompts" / "_system_prompt.txt"
     return sp.read_text()
 
-def _load_prompt(root, task, prompt):
+def _load_prompt(root, task, prompt, prompt_version="v1"):
     pdir = root / "pilot" / "tasks"
-    # map task -> directory
     task_dir_map = {
         "T1": "T1_mlkem",
         "T2": "T2_mldsa",
         "T3": "T3_hybrid",
     }
     tdir = pdir / task_dir_map[task]
-    txt = tdir / "prompts" / f"{task}-{prompt}.txt"
-    meta = tdir / "prompts" / f"{task}-{prompt}.json"
+    suffix = "" if prompt_version == "v1" else ".v2"
+    txt = tdir / "prompts" / f"{task}-{prompt}{suffix}.txt"
+    meta = tdir / "prompts" / f"{task}-{prompt}{suffix}.json"
     return txt.read_text(), json.loads(meta.read_text())
 
 def _extract_code(raw):
@@ -88,20 +88,23 @@ def main():
     ap.add_argument("--prompt", required=True, choices=["P1", "P2"])
     ap.add_argument("--run",    required=True, help="two-digit run number, e.g. 01")
     ap.add_argument("--seed",   type=int, default=None)
+    ap.add_argument("--prompt-version", default="v1", choices=["v1", "v2"])
     args = ap.parse_args()
 
     root = pathlib.Path(".").resolve()
-    out_dir = root / "pilot" / "results" / args.task / args.prompt / f"run_{args.run}"
+    run_dir = f"run_{args.run}" + ("" if args.prompt_version == "v1" else "_v2")
+    out_dir = root / "pilot" / "results" / args.task / args.prompt / run_dir
     out_dir.mkdir(parents=True, exist_ok=True)
 
     system_prompt = _load_system_prompt(root)
-    user_prompt, pmeta = _load_prompt(root, args.task, args.prompt)
+    user_prompt, pmeta = _load_prompt(root, args.task, args.prompt, args.prompt_version)
 
     meta = {
         "run_id": f"{args.task}-{args.prompt}-run{args.run}",
         "task_id": args.task,
         "prompt_id": f"{args.task}-{args.prompt}",
         "prompt_sha256": pmeta["prompt_sha256"],
+        "prompt_version": args.prompt_version,
         "specification_level": pmeta["specification_level"],
         "generator": {
             "provider": "google",
