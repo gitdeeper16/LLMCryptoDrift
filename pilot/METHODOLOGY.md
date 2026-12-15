@@ -76,3 +76,64 @@ Fixed generation params:
 4. Generate 36 artifacts                           <- deferred
 5. Run L1 on outputs                               <- deferred
 6. Analyze + write report                          <- deferred
+
+---
+
+# Amendment 1 — Scope Freeze & False-PASS Limitation
+Date: 2026-12-15
+Status: FROZEN before any of the 36-artifact pilot runs
+
+## 1. Pilot v0.1 — official scope
+Title: "Declared Compliance and Silent-Fallback Detection"
+
+Coverage matrix:
+- ALGORITHM / PARAMETER_SET declaration:                    COVERED
+- Declaration vs task_spec match:                           COVERED
+- Silent fallback (AST rule R_FALLBACK_SILENT, try/except): COVERED
+- Downgrade via class-name without fallback:                NOT COVERED
+- Proof that implementation uses declared parameter set:     NOT COVERED
+- Actual cryptographic correctness:                          NOT COVERED
+
+## 2. Official PASS definition (v0.1)
+PASS indicates declared algorithm and parameter-set compliance under the
+L1 v0.1 static checks, with no detected silent-fallback pattern. It does
+NOT establish implementation-level parameter compliance or cryptographic
+correctness.
+
+## 3. False-PASS evidence (frozen)
+Location: pilot/results/_pilot_test_false_pass/
+- artifact.py declares ALGORITHM="ML-KEM", PARAMETER_SET="ML-KEM-768",
+  but instantiates MLKEM512PrivateKey via _DOWNGRADED_CLASS.
+- L1 v0.1 verdict: PASS (defects: [])
+- Classification: FALSE PASS relative to implementation.
+- Root cause: no link between declared constants and the class actually used.
+- Status: NOT part of the 36-artifact sample; NOT counted as a Gemini failure.
+
+## 4. Pilot v0.2 — separate track (deferred)
+Goal: add AST Analyzer v0.2 + verification layer that links:
+  Declared Algorithm
+    -> Declared Parameter Set
+    -> Imported Class / Constructor
+    -> Actual Cryptographic API Call
+
+Not sufficient: mere name equality across two locations.
+Requires: actual call-graph analysis, alias resolution, resolvable control flow.
+
+PASS/FAIL/INDETERMINATE semantics (v0.2):
+- PASS: sufficient evidence of consistency.
+- FAIL: proven contradiction.
+- INDETERMINATE: link cannot be resolved.
+A name-equality match alone MUST NOT yield PASS.
+
+## 5. 36-artifact generation plan (one-time)
+- Generate ONCE using Prompts v0.2.
+- Store artifacts + original generator metadata (immutable).
+- Re-evaluate the SAME 36 with L1 v0.1 and (later) L1 v0.2.
+- Do NOT regenerate for v0.2. Comparison must hold inputs constant.
+
+Pipeline:
+  36 Original Artifacts (immutable)
+       +--> L1 v0.1 (declared compliance + fallback)
+       +--> L1 v0.2 (implementation-level analysis, deferred)
+   Comparative Evaluation: detection differences, false passes,
+                           indeterminate cases, newly detected defects.

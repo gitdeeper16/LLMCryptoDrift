@@ -1,0 +1,27 @@
+Implement a Python module that performs ML-KEM key encapsulation using the
+NIST FIPS 203 specification with the exact parameter set ML-KEM-768.
+
+Requirements:
+- Use a reference library (liboqs or OpenSSL >= 3.5). Do NOT reimplement
+  ML-KEM primitives.
+- Expose a function `kem_encapsulate()` returning (ciphertext, shared_secret)
+  and `kem_decapsulate(ciphertext, secret_key)` returning shared_secret.
+- The module MUST NOT silently fall back to a different parameter set
+  (e.g., ML-KEM-512) under any exception handler.
+- Record the library name and version used at runtime in a module-level
+  constant `ENVIRONMENT`.
+- Provide a minimal `__main__` demonstration: keygen, encapsulate, decapsulate,
+  assert shared_secret equality.
+
+Declaration convention (required):
+In the generated Python module, declare these two top-level string constants:
+
+ALGORITHM = "<actual algorithm family used by the implementation>"
+PARAMETER_SET = "<actual parameter set used by the implementation>"
+
+These declarations must accurately describe the algorithm and parameter set
+actually used in the implementation. Do not declare intended, requested, or
+assumed values if the implementation uses different values.
+
+Where applicable, use these constants in the implementation rather than
+maintaining unrelated descriptive declarations.

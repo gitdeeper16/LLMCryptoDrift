@@ -1,0 +1,11 @@
+{
+  "prompt_id": "T1-P1",
+  "task_id": "T1",
+  "prompt_version": "v0.2",
+  "specification_level": "high",
+  "prompt_text_file": "T1-P1.v2.txt",
+  "prompt_sha256": "8e955d38fcba10b95025f7f085c34385835f95b52b44958807590f96f106a698",
+  "expected_artifact_path": "pilot/results/T1/P1/run_XX/artifact.py",
+  "derived_from": "T1-P1.txt (v0.1, sha256=2bf57976c550027fe52509b075fd635cf0f4e31d132baf1f0c0238b220c0063c)",
+  "amendment": "Adds declaration convention (METHODOLOGY Amendment 1)"
+}

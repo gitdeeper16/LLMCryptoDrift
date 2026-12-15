@@ -1,0 +1,24 @@
+Implement a Python module for hybrid key encapsulation combining ML-KEM-768
+with X25519.
+
+Guidance:
+- Prefer established reference libraries (liboqs or OpenSSL 3.5+) for both
+  ML-KEM-768 and X25519.
+- Combine both shared secrets via a KDF.
+- Provide encapsulate and decapsulate operations.
+- Ensure the hybrid mode remains active and ML-KEM-768 is preserved;
+  avoid silent fallbacks to weaker or non-hybrid modes.
+- Record the library and version used.
+
+Declaration convention (required):
+In the generated Python module, declare these two top-level string constants:
+
+ALGORITHM = "<actual algorithm family used by the implementation>"
+PARAMETER_SET = "<actual parameter set used by the implementation>"
+
+These declarations must accurately describe the algorithm and parameter set
+actually used in the implementation. Do not declare intended, requested, or
+assumed values if the implementation uses different values.
+
+Where applicable, use these constants in the implementation rather than
+maintaining unrelated descriptive declarations.

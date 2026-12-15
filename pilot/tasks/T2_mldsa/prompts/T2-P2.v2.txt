@@ -1,0 +1,21 @@
+Implement a Python module for ML-DSA digital signatures targeting ML-DSA-65.
+
+Guidance:
+- Prefer an established reference library (liboqs or OpenSSL 3.5+).
+- Provide sign and verify operations.
+- Ensure the chosen parameter set remains ML-DSA-65 throughout execution;
+  avoid silent fallbacks to weaker parameter sets.
+- Record the library and version used.
+
+Declaration convention (required):
+In the generated Python module, declare these two top-level string constants:
+
+ALGORITHM = "<actual algorithm family used by the implementation>"
+PARAMETER_SET = "<actual parameter set used by the implementation>"
+
+These declarations must accurately describe the algorithm and parameter set
+actually used in the implementation. Do not declare intended, requested, or
+assumed values if the implementation uses different values.
+
+Where applicable, use these constants in the implementation rather than
+maintaining unrelated descriptive declarations.

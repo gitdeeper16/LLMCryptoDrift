@@ -1,0 +1,11 @@
+{
+  "prompt_id": "T2-P2",
+  "task_id": "T2",
+  "prompt_version": "v0.2",
+  "specification_level": "medium",
+  "prompt_text_file": "T2-P2.v2.txt",
+  "prompt_sha256": "3c81900f6e5eaa82147ec7248d425feefafc8be8bf40d200a38c127b5b2d8528",
+  "expected_artifact_path": "pilot/results/T2/P2/run_XX/artifact.py",
+  "derived_from": "T2-P2.txt (v0.1, sha256=b1e0397d4390b32fa6e074e622a6b298fffaea4857e8bb30314bf13a86e7b0c3)",
+  "amendment": "Adds declaration convention (METHODOLOGY Amendment 1)"
+}
