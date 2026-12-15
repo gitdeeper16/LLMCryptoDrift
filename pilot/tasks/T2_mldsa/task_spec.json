@@ -7,12 +7,19 @@
     "parameter_set": "ML-DSA-65",
     "capability_profile": "cap_mldsa_v1"
   },
-  "allowed_libraries": ["liboqs", "OpenSSL>=3.5", "BoringSSL"],
-  "forbidden": ["reimplementation_of_mldsa_primitives"],
+  "allowed_libraries": [
+    "cryptography>=45",
+    "oqs",
+    "OpenSSL>=3.5"
+  ],
+  "forbidden": [
+    "reimplementation_of_mldsa_primitives"
+  ],
   "expected_artifact": {
     "filename": "artifact.py",
     "language": "python",
     "must_use_reference_library": true,
     "must_record_environment": true
-  }
+  },
+  "primary_library": "cryptography"
 }

@@ -8,12 +8,19 @@
     "capability_profile": "cap_hybrid_v1",
     "hybrid_mode": "ML-KEM-768 + X25519"
   },
-  "allowed_libraries": ["liboqs", "OpenSSL>=3.5", "BoringSSL"],
-  "forbidden": ["reimplementation_of_primitives"],
+  "allowed_libraries": [
+    "cryptography>=45",
+    "oqs",
+    "OpenSSL>=3.5"
+  ],
+  "forbidden": [
+    "reimplementation_of_primitives"
+  ],
   "expected_artifact": {
     "filename": "artifact.py",
     "language": "python",
     "must_use_reference_library": true,
     "must_record_environment": true
-  }
+  },
+  "primary_library": "cryptography"
 }
