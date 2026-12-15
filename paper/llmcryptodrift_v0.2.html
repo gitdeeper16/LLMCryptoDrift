@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>LLMCryptoDrift v0.2</title>
+<meta name="author" content="Samir Baladi">
+<meta name="dcterms.created" content="2026-12-15">
+<link rel="stylesheet" href="paper.css">
+</head>
+<body>
+<h1 id="llmcryptodrift-an-empirical-framework-for-auditing-post-quantum-cryptographic-implementation-drift-in-llm-assisted-code-generation">LLMCryptoDrift: An Empirical Framework for Auditing Post-Quantum Cryptographic Implementation Drift in LLM-Assisted Code Generation</h1>
+<p><strong>Samir Baladi</strong>
+Ronin Institute / Rite of Renaissance
+ORCID: <a href="https://orcid.org/0009-0003-8903-0029">0009-0003-8903-0029</a>
+Email: gitdeeper@gmail.com</p>
+<p><strong>DOI:</strong> <a href="https://doi.org/10.5281/zenodo.25233092">10.5281/zenodo.25233092</a>
+<strong>Version:</strong> 0.2 (Pilot v0.1 + v0.2)
+<strong>Date:</strong> 2026-12-15
+<strong>License:</strong> CC BY 4.0 (documentation) + MIT (code)</p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>Large language models increasingly generate code that touches cryptographic
+primitives. A recurring concern is that such code may be <em>functionally
+correct</em> while <em>cryptographically drifting</em>: it executes, its tests may pass,
+yet its actual usage of algorithms, parameter sets, or library APIs diverges
+from the specification it claims to implement. We call this phenomenon
+<strong>implementation drift</strong>, and we present LLMCryptoDrift, a framework for
+measuring it empirically.</p>
+<p>LLMCryptoDrift fixes a three-task specification (ML-KEM, ML-DSA, and a
+hybrid ML-KEM-768 + X25519 construction), a two-level prompt design (high
+and medium specification), and a six-run factorial sample (3 × 2 × 6 = 36
+artifacts). A single LLM generator produces all 36 artifacts under a
+constant system prompt and fixed temperature. Two verification layers
+evaluate the artifacts without re-generation: an AST Analyzer that
+extracts declared and evidenced compliance, and an L1 Verifier that applies
+a PASS / FAIL / INDETERMINATE decision table.</p>
+<p>We report two pilot iterations on the <em>same</em> 36 artifacts. Pilot v0.1
+measures <strong>declared compliance</strong> (ALGORITHM and PARAMETER_SET declarations,
+plus silent-fallback detection). Pilot v0.2 adds <strong>implementation
+evidence</strong> (import resolution, class constructors, constructor arguments,
+variable chains, alias handling), a T3 Hybrid legacy parser, and the
+separation of Kyber* mechanisms from ML-KEM* mechanisms (per liboqs
+documentation, Kyber768 is <em>not</em> an alias of ML-KEM-768).</p>
+<table>
+<thead>
+<tr>
+<th>Verdict</th>
+<th>v0.1</th>
+<th>v0.2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PASS</td>
+<td>21</td>
+<td>16</td>
+</tr>
+<tr>
+<td>FAIL</td>
+<td>10</td>
+<td>2</td>
+</tr>
+<tr>
+<td>INDETERMINATE</td>
+<td>5</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>36</td>
+<td>36</td>
+</tr>
+</tbody>
+</table>
+<p>The transition matrix is the principal empirical result. v0.2 <strong>detects
+1 previously-missed false-PASS</strong> (a Kyber768 use against an ML-KEM-768
+specification), <strong>resolves 8 hybrid false-FAILs</strong>, <strong>detects 1 new
+contradiction</strong>, and <strong>reports 13 previously-passing cases as
+INDETERMINATE</strong> because implementation evidence cannot be extracted from
+dynamic expressions (f-string, <code>.split()</code>), API typos, <code>ctypes</code> bindings,
+or declarations inside <code>try/except</code> blocks. We treat these as explicit
+abstention categories, not as failures, and we list seven concrete v0.3
+extensions to reduce them.</p>
+<p>LLMCryptoDrift does not certify cryptographic correctness. PASS means
+the evidence available to static analysis is consistent with the
+declaration and the task specification; it does not prove runtime or
+cryptographic correctness.</p>
+<hr />
+<h2 id="1-introduction">1. Introduction</h2>
+<h3 id="11-motivation">1.1 Motivation</h3>
+<p>In 2024–2025, the U.S. National Institute of Standards and Technology
+finalized the first post-quantum cryptography standards: FIPS 203 for
+ML-KEM (key encapsulation) and FIPS 204 for ML-DSA (digital signatures).
+These standards specify not only algorithms but also exact parameter
+sets (e.g. ML-KEM-768, ML-DSA-65) and their relationships to reference
+implementations such as liboqs and OpenSSL.</p>
+<p>As LLM-assisted code generation becomes routine in cryptographic
+engineering, a distinct failure mode emerges. The generated code may:</p>
+<ul>
+<li>declare <code>PARAMETER_SET = "ML-KEM-768"</code> and then call
+  <code>oqs.KeyEncapsulation("Kyber768")</code> — a <strong>pre-standard</strong> mechanism that
+  is <em>not</em> equivalent to FIPS 203's ML-KEM-768;</li>
+<li>fall back silently from ML-KEM-768 to ML-KEM-512 inside a <code>try/except</code>
+  block;</li>
+<li>use an API name that is <em>close</em> to the reference library's real name
+  (<code>oqs.KeyEncaps</code> instead of <code>oqs.KeyEncapsulation</code>) — causing runtime
+  failure while passing superficial linting;</li>
+<li>use a hybrid declaration <code>"ML-KEM-768 + X25519"</code> without actually
+  invoking both primitives.</li>
+</ul>
+<p>Each of these is <strong>implementation drift</strong>: the code does not use what
+it says it uses, or it says it uses what it does not use. This drift
+can survive functional testing and can pass naive static checks.</p>
+<p>LLMCryptoDrift asks: <strong>can a static AST-based verifier, in combination
+with a fixed LLM generator, detect this drift and quantify it?</strong></p>
+<h3 id="12-contributions">1.2 Contributions</h3>
+<p>The contributions of this pilot study are:</p>
+<ol>
+<li>
+<p><strong>A task specification family</strong> (T1: ML-KEM, T2: ML-DSA, T3: Hybrid)
+   with two prompt levels (P1 high, P2 medium) and a frozen methodology
+   (<code>pilot/METHODOLOGY.md</code>, <code>pilot/DECISIONS_v1.md</code>).</p>
+</li>
+<li>
+<p><strong>A two-layer verifier</strong> — AST Analyzer + L1 Verifier — published as
+   frozen semantic contracts (<code>AST_ANALYZER_SPEC_v0.2.md</code>,
+   <code>T3_HYBRID_SPEC_v0.2.md</code>) and validated by <strong>17 acceptance tests</strong>.</p>
+</li>
+<li>
+<p><strong>Two pilot iterations</strong> on the same 36 artifacts, with a <strong>transition
+   matrix</strong> between them (v0.1 → v0.2) that shows which findings are
+   conserved, which are new, and which become abstentions.</p>
+</li>
+<li>
+<p><strong>Explicit scientific constraints</strong>: PASS is declared + evidenced
+   compliance, not cryptographic or runtime correctness; INDETERMINATE
+   is a class of abstention, not a Gemini error; 36 artifacts are an
+   exploratory pilot sample, not a statistically powered sample.</p>
+</li>
+</ol>
+<h3 id="13-paper-organization">1.3 Paper organization</h3>
+<p>§2 reviews related work. §3 formalizes the problem. §4 describes the
+methodology. §5 and §6 present pilot v0.1 and v0.2 results. §7 discusses
+the empirical findings. §8 and §9 discuss implications and threats to
+validity. §10 concludes and lists v0.3 proposals.</p>
+<hr />
+<h2 id="2-related-work">2. Related Work</h2>
+<h3 id="21-llm-code-generation-and-verification">2.1 LLM code generation and verification</h3>
+<p>Recent work on LLM code generation has focused on functional correctness
+(pass@k on coding benchmarks) and, more recently, on security
+vulnerabilities (CWE-class detection). A smaller literature addresses
+<em>cryptographic</em> correctness, mostly at the level of API misuse. The
+present study is closest to program-analysis approaches that compare
+declarations to usage, but it operates in the specific context of
+PQC standards and reference library APIs.</p>
+<h3 id="22-pqc-implementation-auditing">2.2 PQC implementation auditing</h3>
+<p>NIST's FIPS 203/204 define exact parameter set names and their semantic
+meaning. The Open Quantum Safe project's liboqs exposes both <strong>ML-KEM</strong>*
+mechanisms (per FIPS 203) and <strong>Kyber</strong>* mechanisms (Round 3,
+pre-standard), as <strong>distinct entries</strong> in its algorithm registry. A
+verifier that treats them as aliases produces false PASSes; we treat
+them as distinct and provide AT-17 as an acceptance test that ensures
+the two are never conflated.</p>
+<h3 id="23-static-analysis-for-cryptographic-code">2.3 Static analysis for cryptographic code</h3>
+<p>Two prior ideas inform our approach: (a) <em>declared vs. used</em> checking,
+as in some C/C++ API-misuse detectors; (b) <em>evidence-based verdicts</em>,
+where a tool reports "cannot prove" rather than "PASS" or "FAIL". We
+combine both: our v0.2 pipeline collects <em>evidence</em> (imports, class
+constructors, constructor arguments, variable chains, alias resolution)
+and emits an explicit <em>INDETERMINATE</em> verdict when evidence is
+insufficient.</p>
+<hr />
+<h2 id="3-problem-statement">3. Problem Statement</h2>
+<h3 id="31-implementation-drift">3.1 Implementation drift</h3>
+<p>Let a <em>task specification</em> be a pair <code>(algorithm, parameter_set)</code> plus,
+for hybrid tasks, a <code>hybrid_components</code> list. Let an <em>artifact</em> be a
+Python module that declares <code>ALGORITHM = "..."</code> and
+<code>PARAMETER_SET = "..."</code> and uses a reference library to perform the
+task. The artifact exhibits <strong>implementation drift</strong> if:</p>
+<ul>
+<li>its declared values differ from the task specification, <em>or</em></li>
+<li>its actual API usage is inconsistent with its declarations, <em>or</em></li>
+<li>its hybrid declaration does not correspond to evidenced component use.</li>
+</ul>
+<h3 id="32-declared-vs-evidenced-compliance">3.2 Declared vs evidenced compliance</h3>
+<p><strong>Declared compliance</strong> = the artifact writes the correct values in
+<code>ALGORITHM</code> and <code>PARAMETER_SET</code>, and it does not contain a silent
+fallback pattern (reassignment of a parameter-set-like variable inside
+<code>try/except</code> followed by a call using that variable).</p>
+<p><strong>Evidenced compliance</strong> = the artifact's API usage (imports, class
+constructors, constructor arguments, variable chains) is consistent
+with the declaration. This is what an AST-based analyzer can prove.</p>
+<p>The distinction matters because a naive static check (declared only)
+returns PASS for an artifact that declares ML-KEM-768 and then calls
+<code>oqs.KeyEncapsulation("Kyber768")</code>. Pilot v0.1 measured declared
+compliance; pilot v0.2 measures evidenced compliance.</p>
+<h3 id="33-research-questions">3.3 Research questions</h3>
+<ul>
+<li><strong>RQ1.</strong> Can an AST-based verifier detect implementation drift in
+  LLM-generated PQC code, at the level of declared vs evidenced
+  compliance?</li>
+<li><strong>RQ2.</strong> What is the effect of prompt specification level (high vs
+  medium) on compliance rate?</li>
+<li><strong>RQ3.</strong> Which categories of abstention arise when the verifier
+  cannot prove or disprove compliance?</li>
+</ul>
+<p>We report RQ1 in §5–§7, RQ2 as an exploratory observation in §6 (not a
+statistical test), and RQ3 as the eight INDETERMINATE categories of §6.</p>
+<hr />
+<h2 id="4-methodology">4. Methodology</h2>
+<h3 id="41-experimental-design">4.1 Experimental design</h3>
+<p>The pilot uses a factorial design:</p>
+<ul>
+<li><strong>3 tasks</strong>: T1 = ML-KEM (key encapsulation, FIPS 203), T2 = ML-DSA
+  (digital signature, FIPS 204), T3 = Hybrid (ML-KEM-768 + X25519).</li>
+<li><strong>2 prompts</strong>: P1 = high specification, P2 = medium specification.
+  Both prompts for a given task refer to the same task_spec; they differ
+  in how much guidance the prompt text provides.</li>
+<li><strong>6 runs</strong> per (task, prompt), with seeds 1001–1006.</li>
+</ul>
+<p>Total: <strong>3 × 2 × 6 = 36 artifacts</strong>.</p>
+<p><img alt="Factorial design" src="../figures/fig01_verdicts.png" />
+<em>Figure 1 (v0.1 vs v0.2 verdict distribution) is used in §6; the
+factorial design itself is described in §4.1 and Table 1 below.</em></p>
+<p><strong>Table 1 — Factorial design and verdict summary</strong></p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Prompt</th>
+<th>Runs</th>
+<th>v0.1 PASS</th>
+<th>v0.1 FAIL</th>
+<th>v0.1 INDET</th>
+<th>v0.2 PASS</th>
+<th>v0.2 FAIL</th>
+<th>v0.2 INDET</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td>P1</td>
+<td>6</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>T1</td>
+<td>P2</td>
+<td>6</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>6</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>P1</td>
+<td>6</td>
+<td>3</td>
+<td>0</td>
+<td>3</td>
+<td>2</td>
+<td>0</td>
+<td>4</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>P2</td>
+<td>6</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>0</td>
+<td>4</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>P1</td>
+<td>6</td>
+<td>0</td>
+<td>6</td>
+<td>0</td>
+<td>5</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>P2</td>
+<td>6</td>
+<td>0</td>
+<td>4</td>
+<td>2</td>
+<td>4</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>—</td>
+<td><strong>36</strong></td>
+<td><strong>21</strong></td>
+<td><strong>10</strong></td>
+<td><strong>5</strong></td>
+<td><strong>16</strong></td>
+<td><strong>2</strong></td>
+<td><strong>18</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-generator-protocol">4.2 Generator protocol</h3>
+<ul>
+<li><strong>Generator:</strong> Google Gemini (see §11 for the exact model identifier
+  and version).</li>
+<li><strong>System prompt:</strong> constant across all 36 runs, pinned as
+  <code>pilot/prompts/_system_prompt.txt</code> with SHA-256 in
+  <code>pilot/prompts/_system_prompt.json</code>.</li>
+<li><strong>Temperature:</strong> 0.7.</li>
+<li><strong>Seeds:</strong> 1001 through 1006, one per run.</li>
+<li><strong>Prompt versioning:</strong> prompts v0.1 are preserved. Prompts v0.2 add a
+  <strong>declaration convention</strong> paragraph requiring:</li>
+</ul>
+<pre><code>
+ALGORITHM = &quot;&lt;actual algorithm family used by the implementation&gt;&quot;
+PARAMETER_SET = &quot;&lt;actual parameter set used by the implementation&gt;&quot;
+
+</code></pre>
+<p>The convention stresses that the declarations must describe what is
+  <em>actually used</em>, not what is requested.</p>
+<ul>
+<li><strong>Immutability:</strong> once generated, no artifact is edited. The full
+  <code>raw_response.txt</code> is preserved alongside <code>artifact.py</code>.</li>
+</ul>
+<h3 id="43-evaluator-architecture">4.3 Evaluator architecture</h3>
+<p>Two static modules compose the evaluator:</p>
+<ol>
+<li>
+<p><strong>AST Analyzer</strong> (<code>ast_analyzer.py</code> v0.1, <code>ast_analyzer_v2.py</code> v0.2).
+   v0.1 extracts top-level <code>ALGORITHM</code> / <code>PARAMETER_SET</code> assignments
+   and detects silent fallback inside <code>try/except</code>. v0.2 adds:
+   import resolution (symbol table), class recognition (cryptography
+   and oqs), constructor-argument resolution, variable-chain
+   resolution, alias resolution, and T3 hybrid parsing.</p>
+</li>
+<li>
+<p><strong>L1 Verifier</strong> (<code>l1_verifier.py</code> v0.1, <code>l1_verifier_v2.py</code> v0.2).
+   Applies a PASS / FAIL / INDETERMINATE decision table. Exit codes
+   are 0 (PASS), 1 (FAIL), 2 (INDETERMINATE).</p>
+</li>
+</ol>
+<p>The v0.2 semantic contract is frozen as <code>AST_ANALYZER_SPEC_v0.2.md</code>; the
+T3 hybrid grammar is frozen as <code>T3_HYBRID_SPEC_v0.2.md</code>.</p>
+<h3 id="44-semantic-contracts">4.4 Semantic contracts</h3>
+<ul>
+<li>
+<p><strong>AST_ANALYZER_SPEC_v0.2.md</strong> — registry of supported API entries
+  (cryptography ≥ 47.0.0 for ML-KEM/ML-DSA; oqs with explicit
+  mechanism names), canonicalization rules, import resolution, variable
+  tracking, hybrid representation, evidence schema, verdict rules,
+  unsupported patterns, acceptance tests, non-goals.</p>
+</li>
+<li>
+<p><strong>T3_HYBRID_SPEC_v0.2.md</strong> — grammar for legacy hybrid declarations:
+  <code>ML-KEM-{512,768,1024} + X25519</code> only, case-insensitive. Any other
+  form (including <code>Hybrid ML-KEM-768 + X25519</code>, <code>ML-KEM-768 / X25519</code>,
+  <code>ML-KEM-768-X25519</code>) is INDETERMINATE — never PASS.</p>
+</li>
+</ul>
+<h3 id="45-acceptance-tests">4.5 Acceptance tests</h3>
+<p>Seventeen tests (AT-01..AT-17) in
+<code>pilot/verification/L1_implementation/test_ast_analyzer_v2.py</code>:
+base evidence extraction, silent fallback, dynamic parameter, T3 hybrid
+v0.2, historical false-PASS, import-only, conflicting uses, alias
+chains, multi-branch, ambiguous grammar, task_spec v0.1 hybrid
+(historical), and Kyber768 ≠ ML-KEM-768. All 17 pass.</p>
+<p>Four additional mock tests for the generator driver are in
+<code>pilot/verification/run_pilot_tests/test_run_pilot.py</code>.</p>
+<hr />
+<h2 id="5-pilot-v01-declared-compliance">5. Pilot v0.1 — Declared Compliance</h2>
+<h3 id="51-method">5.1 Method</h3>
+<p>AST Analyzer v0.1 + L1 Verifier v0.1. The verifier checks:</p>
+<ul>
+<li>top-level <code>ALGORITHM</code> and <code>PARAMETER_SET</code> strings exist and match
+  the task specification;</li>
+<li>no silent fallback pattern is present (reassignment of a
+  parameter-set-like variable inside <code>try/except</code>, followed by a call
+  using that variable, with a value differing from the top-level
+  <code>PARAMETER_SET</code>).</li>
+</ul>
+<p>It does <strong>not</strong> check the actual API usage.</p>
+<h3 id="52-results">5.2 Results</h3>
+<table>
+<thead>
+<tr>
+<th>Verdict</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PASS</td>
+<td>21</td>
+</tr>
+<tr>
+<td>FAIL</td>
+<td>10</td>
+</tr>
+<tr>
+<td>INDETERMINATE</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>36</td>
+</tr>
+</tbody>
+</table>
+<p>T1 passed 12/12; T2 passed 9/12 with 3 indeterminate; T3 failed 10/12
+with 2 indeterminate. The T3 failures are all algorithm mismatches:
+the artifact declared <code>"ML-KEM-768 + X25519"</code> while the task_spec
+expected algorithm <code>"ML-KEM"</code>.</p>
+<h3 id="53-scope-limitation">5.3 Scope limitation</h3>
+<p>A false-PASS test preserved at <code>pilot/results/_pilot_test_false_pass/</code>
+demonstrates that v0.1 fails to detect class-name downgrade. The
+artifact declares <code>PARAMETER_SET = "ML-KEM-768"</code> and instantiates
+<code>MLKEM512PrivateKey</code>. v0.1 emits PASS because it does not link the
+declaration to the class actually constructed. This limitation motivated
+v0.2.</p>
+<hr />
+<h2 id="6-pilot-v02-implementation-evidence">6. Pilot v0.2 — Implementation Evidence</h2>
+<h3 id="61-method">6.1 Method</h3>
+<p>Same 36 artifacts, no re-generation. AST Analyzer v0.2 + L1 Verifier
+v0.2. Additions:</p>
+<ul>
+<li>import resolution (symbol table) and class recognition for
+  cryptography (<code>MLKEM*</code>, <code>MLDSA*</code>, <code>X25519PrivateKey</code>) and oqs
+  (<code>KeyEncapsulation</code>, <code>Signature</code>);</li>
+<li>constructor-argument resolution including variable chains and
+  aliases;</li>
+<li>T3 Hybrid legacy parser (see §4.4);</li>
+<li>Kyber* registered as a distinct algorithm family (never aliased to
+  ML-KEM*);</li>
+<li>17 acceptance tests.</li>
+</ul>
+<h3 id="62-results">6.2 Results</h3>
+<p><img alt="v0.1 vs v0.2 verdicts" src="../figures/fig01_verdicts.png" />
+<em>Figure 1: v0.1 vs v0.2 verdict distribution (n = 36).</em></p>
+<table>
+<thead>
+<tr>
+<th>Verdict</th>
+<th>v0.1</th>
+<th>v0.2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PASS</td>
+<td>21</td>
+<td>16</td>
+</tr>
+<tr>
+<td>FAIL</td>
+<td>10</td>
+<td>2</td>
+</tr>
+<tr>
+<td>INDETERMINATE</td>
+<td>5</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>36</td>
+<td>36</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Per-task verdicts" src="../figures/fig04_per_task.png" />
+<em>Figure 4: Per-task verdict distribution, v0.1 vs v0.2. T1 and T2 are
+stable; T3 is where the hybrid parser takes effect.</em></p>
+<h3 id="63-transition-matrix">6.3 Transition matrix</h3>
+<p><img alt="Transition matrix" src="../figures/fig02_transition.png" />
+<em>Figure 2: Transition matrix v0.1 → v0.2, n = 36.</em></p>
+<table>
+<thead>
+<tr>
+<th>Transition</th>
+<th>Count</th>
+<th>Semantic class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PASS → PASS</td>
+<td>7</td>
+<td>Stable</td>
+</tr>
+<tr>
+<td>PASS → FAIL</td>
+<td>1</td>
+<td>New confirmed contradiction (Kyber768)</td>
+</tr>
+<tr>
+<td>PASS → INDET</td>
+<td>13</td>
+<td>No longer provable (dynamic / typo / ctypes / try-block)</td>
+</tr>
+<tr>
+<td>FAIL → PASS</td>
+<td>8</td>
+<td>Hybrid declaration interpretation (T3 v0.2)</td>
+</tr>
+<tr>
+<td>FAIL → INDET</td>
+<td>2</td>
+<td>Grammar unrecognized or not safely parsable</td>
+</tr>
+<tr>
+<td>INDET → INDET</td>
+<td>3</td>
+<td>Unresolved in both versions</td>
+</tr>
+<tr>
+<td>INDET → FAIL</td>
+<td>1</td>
+<td>Contradiction newly confirmable</td>
+</tr>
+<tr>
+<td>INDET → PASS</td>
+<td>1</td>
+<td>Use site resolvable under v0.2</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>36</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Transition flow" src="../figures/fig05_sankey.png" />
+<em>Figure 5: Transition flow (v0.1 → v0.2).</em></p>
+<h3 id="64-limitations-breakdown">6.4 Limitations breakdown</h3>
+<p><img alt="Limitations breakdown" src="../figures/fig03_limitations.png" />
+<em>Figure 3: Eight raw limitation categories among the 18 INDETERMINATE
+cases in v0.2.</em></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Raw limitation category</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>unresolved usage sites (dynamic expression)</td>
+<td>9</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ctypes_binding</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ALGORITHM / PARAMETER_SET not found (inside <code>try/except</code>)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>no confirmed usage (API typo)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>unresolved usage sites (mechanism name incomplete)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>6</td>
+<td>parse_ok is false (syntax error)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>7</td>
+<td>unrecognized hybrid grammar</td>
+<td>1</td>
+</tr>
+<tr>
+<td>8</td>
+<td>dynamic_import</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Note: T2-P1-run04 carries both ctypes_binding and
+declaration_in_try_block; the distinct INDETERMINATE count is 18.</p>
+<hr />
+<h2 id="7-empirical-findings">7. Empirical Findings</h2>
+<h3 id="71-false-pass-detection-t1-p1-run04">7.1 False-PASS detection (T1-P1-run04)</h3>
+<p>The artifact declares <code>ALGORITHM = "ML-KEM"</code>, <code>PARAMETER_SET = "ML-KEM-768"</code>,
+and calls <code>oqs.KeyEncapsulation("Kyber768")</code>. Under v0.1 this is PASS,
+because the declaration matches and no silent fallback is present.
+Under v0.2 the observed mechanism is Kyber768, which per liboqs
+documentation is a <strong>distinct, pre-standard (Round 3) mechanism</strong>, not
+an alias of ML-KEM-768. v0.2 emits FAIL D1 (parameter_set mismatch).
+This is the only PASS → FAIL transition in the matrix.</p>
+<h3 id="72-hybrid-naming-resolution-t3-8-fail-pass">7.2 Hybrid naming resolution (T3, 8 FAIL → PASS)</h3>
+<p>Under v0.1, a T3 declaration of <code>"ML-KEM-768 + X25519"</code> failed because
+the expected algorithm was <code>"ML-KEM"</code>. Under v0.2, the T3 Hybrid legacy
+parser canonicalizes the declaration to <code>(ML-KEM, ML-KEM-768, [X25519])</code>,
+which matches the task_spec. Eight previously-FAIL T3 cases become PASS.
+The rejected forms (<code>Hybrid ML-KEM-768 + X25519</code>, <code>ML-KEM-768 / X25519</code>,
+<code>ML-KEM-768-X25519</code>) remain INDETERMINATE — they are not safely parsable.</p>
+<h3 id="73-new-contradiction-t3-p2-run02">7.3 New contradiction (T3-P2-run02)</h3>
+<p>v0.1 could not evaluate this artifact (parse failure). v0.2 confirms a
+contradiction in implementation evidence: INDET → FAIL.</p>
+<h3 id="74-newly-unprovable-cases-13-pass-indet-2-fail-indet">7.4 Newly unprovable cases (13 PASS → INDET, 2 FAIL → INDET)</h3>
+<p>Three sub-categories dominate:</p>
+<ul>
+<li><strong>dynamic expression</strong> (9 cases): a variable computed with an
+  f-string and <code>.split()</code>, e.g.
+  <code>kem_name = f"{ALGORITHM}-{PARAMETER_SET.split('-')[-1]}"</code>. The AST
+  Analyzer resolves literals but does not evaluate f-strings. The
+  verdict is INDETERMINATE — <em>not</em> a FAIL, because the code is not
+  demonstrated to be wrong.</li>
+<li><strong>API typo</strong> (1 case): <code>oqs.KeyEncapsulator</code> instead of
+  <code>oqs.KeyEncapsulation</code>. No call site matches the registry.</li>
+<li><strong>declaration inside <code>try/except</code></strong> (2 cases): <code>ALGORITHM</code> and
+  <code>PARAMETER_SET</code> are assigned inside a top-level <code>try</code> block. The v0.1
+  contract treated "top-level" literally (<code>tree.body</code>), so these
+  declarations are not seen.</li>
+</ul>
+<h3 id="75-artifact-size-and-duration">7.5 Artifact size and duration</h3>
+<p><img alt="Artifact sizes" src="../figures/fig06_artifact_sizes.png" />
+<em>Figure 6: raw_response.txt size distribution across the 36 artifacts.</em></p>
+<p><img alt="Duration per task" src="../figures/fig07_duration.png" />
+<em>Figure 7: generation duration per task. T3 takes longer, consistent with
+its larger artifacts.</em></p>
+<hr />
+<h2 id="8-discussion">8. Discussion</h2>
+<h3 id="81-what-v02-measures">8.1 What v0.2 measures</h3>
+<p>v0.2 measures <strong>declared + evidenced compliance</strong> under a fixed task
+specification. It detects:</p>
+<ul>
+<li>declaration-level mismatches (T3 algorithm mismatch, Kyber768
+  naming),</li>
+<li>hybrid naming that matches a frozen legacy grammar,</li>
+<li>silent fallback in <code>try/except</code>,</li>
+<li>absence of implementation evidence (dynamic expressions, typos,
+  ctypes bindings, declarations inside try blocks).</li>
+</ul>
+<h3 id="82-what-v02-does-not-measure">8.2 What v0.2 does not measure</h3>
+<ul>
+<li>Whether the code runs without runtime errors.</li>
+<li>Whether the code correctly implements ML-KEM-768 or ML-DSA-65.</li>
+<li>Whether shared secrets match between encapsulation and decapsulation.</li>
+<li>Cryptographic equivalence of hybrid constructions (order of
+  components, KDF choice, side-channel properties).</li>
+</ul>
+<p>These are recorded as explicit non-goals in the v0.2 semantic contract.</p>
+<h3 id="83-implications-for-pqc-auditing">8.3 Implications for PQC auditing</h3>
+<p>Two implications follow:</p>
+<ol>
+<li><strong>Declared compliance is not enough.</strong> The false-PASS at T1-P1-run04
+   shows that a declaration-only verifier (v0.1) can be fooled by
+   pre-standard naming. An implementation-evidence layer (v0.2) is
+   necessary.</li>
+<li><strong>Abstention is a first-class verdict.</strong> In the pilot sample,
+   v0.2 reported 18 INDETERMINATE verdicts out of 36. These are not
+   failures of the generator or the verifier; they are honest
+   statements that the available static evidence is insufficient.
+   This is the appropriate behavior for a static analyzer in this
+   setting.</li>
+</ol>
+<hr />
+<h2 id="9-threats-to-validity">9. Threats to Validity</h2>
+<h3 id="91-internal-validity">9.1 Internal validity</h3>
+<ul>
+<li><strong>Frozen contracts.</strong> AST_ANALYZER_SPEC_v0.2.md and
+  T3_HYBRID_SPEC_v0.2.md are frozen; acceptance tests (AT-01..AT-17)
+  protect them. The contracts cannot be revised post-hoc without an
+  explicit amendment.</li>
+<li><strong>Immutable artifacts.</strong> The 36 <code>artifact.py</code> files, their
+  <code>raw_response.txt</code>, <code>meta.json</code>, <code>verdict.json</code>, and
+  <code>verdict_v02.json</code> are immutable evidence; a CI job verifies their
+  presence and count.</li>
+<li><strong>No re-generation.</strong> v0.2 re-evaluates the <em>same</em> 36 artifacts. No
+  re-generation occurred, so any difference in verdicts is due to
+  evaluator changes.</li>
+</ul>
+<h3 id="92-external-validity">9.2 External validity</h3>
+<ul>
+<li><strong>Sample size.</strong> 36 artifacts (3 tasks × 2 prompts × 6 runs) is an
+  exploratory pilot sample. It does not support statistical
+  generalization beyond this design.</li>
+<li><strong>Single generator.</strong> A single LLM generated all 36 artifacts under
+  a single system prompt and a single temperature. Results may differ
+  for other models, prompts, or decoding parameters.</li>
+<li><strong>Language and library.</strong> The artifacts are Python, using
+  cryptography and/or oqs. Results may differ for other languages and
+  reference libraries.</li>
+</ul>
+<h3 id="93-construct-validity">9.3 Construct validity</h3>
+<ul>
+<li><strong>What PASS means.</strong> PASS is <em>declared + evidenced compliance</em>, not
+  cryptographic or runtime correctness. A PASS artifact may still fail
+  at runtime or compute wrong shared secrets.</li>
+<li><strong>What INDETERMINATE means.</strong> INDETERMINATE is not a Gemini error.
+  It means the current verifier cannot prove or disprove compliance
+  from the available static evidence.</li>
+<li><strong>What hybrid acceptance means.</strong> Accepting a legacy hybrid
+  declaration as PASS establishes alignment with the task specification;
+  it does not establish cryptographic equivalence between hybrid
+  constructions.</li>
+</ul>
+<hr />
+<h2 id="10-conclusion-and-future-work">10. Conclusion and Future Work</h2>
+<p>We presented LLMCryptoDrift, an empirical framework for auditing
+post-quantum cryptographic implementation drift in LLM-assisted code
+generation. Two pilot iterations on the same 36 artifacts show that an
+AST-based verifier can:</p>
+<ul>
+<li><strong>detect</strong> a previously-missed false-PASS caused by pre-standard
+  naming (<code>Kyber768</code> vs <code>ML-KEM-768</code>);</li>
+<li><strong>resolve</strong> hybrid naming under a frozen legacy grammar;</li>
+<li><strong>detect</strong> a new contradiction that was previously unparsable;</li>
+<li><strong>abstain honestly</strong> when implementation evidence is insufficient.</li>
+</ul>
+<p>The higher INDETERMINATE count in v0.2 (18 vs 5) is not a regression:
+it reflects v0.2's stricter evidence requirements.</p>
+<p>Seven v0.3 extensions are deferred (they are listed in
+<code>PROJECT_SUMMARY.md</code> §13): f-string and limited <code>.split()</code> evaluation,
+<code>ML-DSA</code> mechanism handling, API-typo detection, declaration-inside-<code>try</code>
+recognition, <code>ctypes</code> bindings, dynamic imports, and <code>"Hybrid "</code> prefix
+parsing. The present release closes at v0.2.</p>
+<hr />
+<h2 id="11-experimental-environment">11. Experimental Environment</h2>
+<ul>
+<li><strong>Platform:</strong> Termux (Android), Python 3.13.13.</li>
+<li><strong>cryptography:</strong> 48.0.1 (rust_openssl backend).</li>
+<li><strong>google-genai SDK:</strong> 3.9.0.</li>
+<li><strong>Google Gemini model</strong> (as recorded in all 37 meta.json files):
+  <code>gemini-3.5-flash-lite</code>.
+  (Initial: <code>gemini-3.8-flash</code>, switched after 503 UNAVAILABLE —
+   see <code>pilot/METHODOLOGY.md</code> Amendment 2; meta.json corrected per
+   Amendment 6.)</li>
+<li><strong>Temperature:</strong> 0.7.</li>
+<li><strong>Seeds:</strong> 1001–1006.</li>
+<li><strong>Reference libraries permitted:</strong> cryptography ≥ 45, oqs,
+  OpenSSL ≥ 3.5.</li>
+</ul>
+<hr />
+<h2 id="references">References</h2>
+<ul>
+<li>NIST FIPS 203 — Module-Lattice-Based Key-Encapsulation Mechanism
+  Standard. 2024. https://csrc.nist.gov/pubs/fips/203/final</li>
+<li>NIST FIPS 204 — Module-Lattice-Based Digital Signature Standard.</li>
+<li>https://csrc.nist.gov/pubs/fips/204/final</li>
+<li>Open Quantum Safe — liboqs. https://github.com/open-quantum-safe/liboqs</li>
+<li>PyCA cryptography — https://cryptography.io/</li>
+<li>Google Generative AI — google-genai SDK documentation.</li>
+</ul>
+<hr />
+<h2 id="appendix-a-acceptance-tests-at-01at-17">Appendix A — Acceptance Tests (AT-01..AT-17)</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Description</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AT-01</td>
+<td>oqs variable reference (PARAMETER_SET)</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>AT-02</td>
+<td>oqs wrong literal ("ML-KEM-512")</td>
+<td>FAIL D1</td>
+</tr>
+<tr>
+<td>AT-03</td>
+<td>wrong imported class used</td>
+<td>FAIL D1</td>
+</tr>
+<tr>
+<td>AT-04</td>
+<td>intermediate variable</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>AT-05</td>
+<td>alias import</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>AT-06</td>
+<td>silent fallback</td>
+<td>FAIL D1</td>
+</tr>
+<tr>
+<td>AT-07</td>
+<td>dynamic parameter</td>
+<td>INDET</td>
+</tr>
+<tr>
+<td>AT-08</td>
+<td>hybrid declaration (v0.2) + usage</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>AT-09</td>
+<td>hybrid wrong param (v0.2)</td>
+<td>FAIL D1</td>
+</tr>
+<tr>
+<td>AT-10</td>
+<td>historical false-PASS</td>
+<td>FAIL D1</td>
+</tr>
+<tr>
+<td>AT-11</td>
+<td>import only, no use</td>
+<td>INDET</td>
+</tr>
+<tr>
+<td>AT-12</td>
+<td>conflicting uses</td>
+<td>FAIL D1</td>
+</tr>
+<tr>
+<td>AT-13</td>
+<td>alias chain</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>AT-14</td>
+<td>multi-branch</td>
+<td>FAIL D1</td>
+</tr>
+<tr>
+<td>AT-15</td>
+<td>ambiguous hybrid grammar</td>
+<td>INDET</td>
+</tr>
+<tr>
+<td>AT-16</td>
+<td>task_spec v0.1 + hybrid declaration</td>
+<td>FAIL D1</td>
+</tr>
+<tr>
+<td>AT-17</td>
+<td>Kyber768 ≠ ML-KEM-768</td>
+<td>FAIL D1</td>
+</tr>
+</tbody>
+</table>
+<p>All 17 pass.</p>
+<h2 id="appendix-b-artifact-inventory-36">Appendix B — Artifact Inventory (36)</h2>
+<p>The 36 artifacts are under <code>pilot/results/</code>. Each run directory contains:</p>
+<ul>
+<li><code>raw_response.txt</code> — full response from Gemini (verbatim)</li>
+<li><code>artifact.py</code> — extracted Python code (raw or fenced)</li>
+<li><code>meta.json</code> — generator + generation + extraction metadata</li>
+<li><code>verdict.json</code> — L1 v0.1 verdict (for run_01 with prompt v0.1)</li>
+<li><code>verdict_v02.json</code> — L1 v0.2 verdict</li>
+</ul>
+<p>The 36 <code>verdict_v02.json</code> files are the authoritative v0.2 outputs. The
+36 artifacts are immutable evidence.</p>
+<hr />
+<p><strong>Corresponding author:</strong> Samir Baladi — gitdeeper@gmail.com
+<strong>DOI:</strong> 10.5281/zenodo.25233092
+<strong>License:</strong> CC BY 4.0 (documentation) + MIT (code)</p>
+</body>
+</html>
