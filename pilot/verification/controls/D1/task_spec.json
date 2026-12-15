@@ -40,7 +40,7 @@
       "file": "negative/mismatch_mldsa.py",
       "expected": "FAIL",
       "defect": "D1",
-      "reason": "ML-DSA-65 is used where ML-KEM is required — algorithm mismatch"
+      "reason": "ALGORITHM is ML-KEM (correct), but PARAMETER_SET is ML-DSA-65 (belongs to a different algorithm family). This is a cross-family parameter mismatch — not an algorithm mismatch."
     },
     {
       "control_id": "D1-neg-03",
