@@ -63,3 +63,10 @@ Status: FROZEN before first API call
 
 ## D10 — SDK
 - google-genai 3.9.0 (verified importable)
+
+## Amendment 2 — model fallback
+- Date: 2026-12-15
+- Reason: gemini-3.8-flash -> 503 UNAVAILABLE (sustained high demand)
+- New model: gemini-3.5-flash-lite
+- Verified via curl: 200 OK (before this run)
+- Scope: all 36 artifacts; single model preserved

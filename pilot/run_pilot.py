@@ -76,7 +76,7 @@ def _call_gemini(system_prompt, user_prompt, seed):
 
     t0 = time.time()
     resp = client.models.generate_content(
-        model="gemini-3.8-flash",
+        model="gemini-3.5-flash-lite",
         contents=[{"role": "user", "parts": [{"text": user_prompt}]}],
         config=cfg,
     )
