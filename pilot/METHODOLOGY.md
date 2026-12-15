@@ -240,3 +240,28 @@ algorithm and parameter_set unchanged.
 ## Note
 The changes are marked as corrections to align task_spec schemas across
 T1/T2/T3. No evaluation criteria were altered after pilot v0.1 completed.
+
+---
+
+# Amendment 6 — meta.json model correction
+Date: 2026-12-15
+
+## Issue
+run_pilot.py recorded generator.model = "gemini-3.8-flash" in meta.json
+(line 111) while actually calling model="gemini-3.5-flash-lite" (line 79).
+Line 111 was not updated when commit 683ae4f (Amendment 2) switched the
+API call to 3.5-flash-lite after a 503 UNAVAILABLE on 3.8-flash.
+
+Result: 37 meta.json files (36 v0.2 runs + 1 v0.1 run) recorded the wrong
+model identifier.
+
+## Resolution
+- run_pilot.py line 111 updated to "gemini-3.5-flash-lite".
+- All 37 meta.json updated:
+    generator.model = "gemini-3.5-flash-lite"
+    generator.model_correction_note added (explains the audit)
+- No artifacts were re-generated; evidence and verdicts are unchanged.
+
+## Effect on results
+None. The 37 artifacts were produced by 3.5-flash-lite as intended.
+Only the documentation field in meta.json was wrong.

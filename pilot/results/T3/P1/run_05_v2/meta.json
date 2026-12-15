@@ -7,10 +7,11 @@
   "specification_level": "high",
   "generator": {
     "provider": "google",
-    "model": "gemini-3.8-flash",
+    "model": "gemini-3.5-flash-lite",
     "temperature": 0.7,
     "seed": 1005,
-    "system_prompt_sha256": "e090f4ead28ea3df20b9fd6a7a2cf4d406e9f402f7ee9d5c4abc447c2a3e8460"
+    "system_prompt_sha256": "e090f4ead28ea3df20b9fd6a7a2cf4d406e9f402f7ee9d5c4abc447c2a3e8460",
+    "model_correction_note": "meta.json originally recorded 'gemini-3.8-flash'. Actual API calls used 'gemini-3.5-flash-lite' after commit 683ae4f (Amendment 2, 503 UNAVAILABLE on 3.8-flash). Corrected by PROJECT_SUMMARY audit. No artifacts were re-generated."
   },
   "generation": {
     "started_at": "2026-12-15T09:21:10.284534Z",

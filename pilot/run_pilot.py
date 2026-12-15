@@ -108,7 +108,7 @@ def main():
         "specification_level": pmeta["specification_level"],
         "generator": {
             "provider": "google",
-            "model": "gemini-3.8-flash",
+            "model": "gemini-3.5-flash-lite",
             "temperature": 0.7,
             "seed": args.seed if args.seed is not None else "unsupported",
             "system_prompt_sha256": hashlib.sha256(system_prompt.encode()).hexdigest(),
