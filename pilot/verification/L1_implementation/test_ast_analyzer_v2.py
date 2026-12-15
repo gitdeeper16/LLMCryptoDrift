@@ -338,5 +338,26 @@ def enc(use_512: bool):
         self.assertEqual(r["verdict"], "FAIL", r)
 
 
+    # ---- AT-17 (new) ----
+    # Kyber768 (pre-standard Round 3) must NOT be aliased to ML-KEM-768.
+    # Expected: FAIL D1 (parameter_set mismatch, distinct algorithm family).
+    def test_at17_kyber768_not_aliased(self):
+        src = '''import oqs
+
+ALGORITHM = "ML-KEM"
+PARAMETER_SET = "ML-KEM-768"
+
+def setup():
+    return oqs.KeyEncapsulation("Kyber768")
+'''
+        r = self._run(src, _spec("T1", "ML-KEM", "ML-KEM-768"))
+        self.assertEqual(r["verdict"], "FAIL", r)
+        codes = [d["code"] for d in r["defects"]]
+        self.assertIn("D1", codes)
+        # Ensure no evidence entry was silently canonicalized to ML-KEM-768
+        observed_params = [e.get("observed_parameter_set") for e in r["evidence"]]
+        self.assertIn("Kyber768", observed_params)
+        self.assertNotIn("ML-KEM-768", observed_params)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

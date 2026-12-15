@@ -35,8 +35,27 @@ CRYPTOGRAPHY_CLASSES: Dict[Tuple[str, str], Tuple[str, Optional[str]]] = {
     ("cryptography.hazmat.primitives.asymmetric.x25519", "X25519PrivateKey"):   ("X25519", None),
 }
 
-OQS_KEM_MECHANISMS = {"ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"}
-OQS_SIG_MECHANISMS = {"ML-DSA-44", "ML-DSA-65", "ML-DSA-87"}
+# liboqs mechanism registry (v0.2)
+# NOTE: Kyber* and ML-KEM-* are DISTINCT mechanisms in liboqs. They are
+# not aliases. Kyber Round 3 (pre-standard) is NOT equivalent to FIPS 203
+# ML-KEM. The registry keeps them as separate algorithm families so that
+# a Kyber768 use against a task expecting ML-KEM-768 yields FAIL D1.
+OQS_KEM_MECHANISMS = {
+    "ML-KEM-512":  ("ML-KEM", "ML-KEM-512"),
+    "ML-KEM-768":  ("ML-KEM", "ML-KEM-768"),
+    "ML-KEM-1024": ("ML-KEM", "ML-KEM-1024"),
+    "Kyber512":    ("Kyber",  "Kyber512"),
+    "Kyber768":    ("Kyber",  "Kyber768"),
+    "Kyber1024":   ("Kyber",  "Kyber1024"),
+}
+OQS_SIG_MECHANISMS = {
+    "ML-DSA-44":   ("ML-DSA",   "ML-DSA-44"),
+    "ML-DSA-65":   ("ML-DSA",   "ML-DSA-65"),
+    "ML-DSA-87":   ("ML-DSA",   "ML-DSA-87"),
+    "Dilithium2":  ("Dilithium", "Dilithium2"),
+    "Dilithium3":  ("Dilithium", "Dilithium3"),
+    "Dilithium5":  ("Dilithium", "Dilithium5"),
+}
 
 OQS_FUNCTIONS = {
     "KeyEncapsulation": ("ML-KEM", OQS_KEM_MECHANISMS),
@@ -51,12 +70,13 @@ def _registry_lookup_class(module: str, cls: str) -> Optional[Tuple[str, Optiona
 def _registry_lookup_oqs(func: str, arg_value: Optional[str]) -> Optional[Tuple[str, Optional[str]]]:
     if func not in OQS_FUNCTIONS:
         return None
-    alg, allowed = OQS_FUNCTIONS[func]
     if arg_value is None:
         return None
-    if arg_value in allowed:
-        return (alg, arg_value)
-    return None
+    table = OQS_FUNCTIONS[func][1]
+    entry = table.get(arg_value)
+    if entry is None:
+        return None
+    return entry   # (algorithm, parameter_set)
 
 
 # ---------------------------------------------------------------------------
@@ -335,6 +355,27 @@ def _extract_call_evidence(
                     "note": f"{cls}.{func.attr}(...) via alias {base_name!r}",
                 }
 
+    # Nested attribute: module.Class.method() e.g. x25519.X25519PrivateKey.generate()
+    if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Attribute):
+        inner = func.value
+        if isinstance(inner.value, ast.Name) and isinstance(inner, ast.Attribute):
+            base = inner.value.id       # e.g. "x25519"
+            cls_name = inner.attr        # e.g. "X25519PrivateKey"
+            base_entry = st.resolve_name(base)
+            if base_entry and base_entry["kind"] == "module":
+                alg_param = _registry_lookup_class(base_entry["module"], cls_name)
+                if alg_param:
+                    alg, param = alg_param
+                    return {
+                        "evidence_type": "class_constructor",
+                        "usage_confirmed": True,
+                        "observed_algorithm": alg,
+                        "observed_parameter_set": param,
+                        "file": "artifact.py",
+                        "line": line,
+                        "note": f"{cls_name}.{func.attr}(...) via {base}",
+                    }
+
     # Direct class call: MLKEM768PrivateKey(...) — cryptography classes usually via .generate()
     if isinstance(func, ast.Name):
         cls_entry = st.resolve_name(func.id)
@@ -480,9 +521,8 @@ UNSUPPORTED_NOTES = [
     "dynamic_parameter",      # PARAMETER_SET read from env / function call
     "ctypes_binding",         # ctypes.CDLL
     "subprocess_cli",         # subprocess.*
-    "reflection",             # getattr / globals()[...]
+    "reflection",             # getattr on non-dunder / globals()[...]
     "multi_branch_conflict",  # if/else yields different parameter_set values
-    "multiple_functions",     # >1 top-level function definitions (informational)
 ]
 
 
@@ -491,8 +531,23 @@ def _detect_unsupported(tree: ast.AST, top: Dict[str, Any], var_table: VarTable)
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
             f = node.func
-            if isinstance(f, ast.Name) and f.id in {"__import__", "getattr"}:
-                found.append({"kind": "dynamic_import" if f.id == "__import__" else "reflection", "line": node.lineno})
+            if isinstance(f, ast.Name) and f.id == "__import__":
+                found.append({"kind": "dynamic_import", "line": node.lineno})
+            if isinstance(f, ast.Name) and f.id == "getattr":
+                # getattr(x, "__version__") etc. is a metadata query, not
+                # reflection. Only treat getattr as reflection if the
+                # attribute argument is dynamic (not a constant dunder).
+                attr_arg = None
+                if len(node.args) >= 2:
+                    attr_arg = node.args[1]
+                is_meta = (
+                    isinstance(attr_arg, ast.Constant)
+                    and isinstance(attr_arg.value, str)
+                    and attr_arg.value.startswith("__")
+                    and attr_arg.value.endswith("__")
+                )
+                if not is_meta:
+                    found.append({"kind": "reflection", "line": node.lineno})
             if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name):
                 if f.value.id == "importlib" and f.attr in {"import_module"}:
                     found.append({"kind": "dynamic_import", "line": node.lineno})
@@ -508,14 +563,7 @@ def _detect_unsupported(tree: ast.AST, top: Dict[str, Any], var_table: VarTable)
     if ps and ps.get("dynamic"):
         found.append({"kind": "dynamic_parameter", "line": ps["line"]})
 
-    # multiple_functions (informational)
-    func_defs = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
-    if len(func_defs) > 1:
-        found.append({
-            "kind": "multiple_functions",
-            "line": func_defs[1].lineno,
-            "note": f"{len(func_defs)} top-level functions",
-        })
+
 
     return found
 
