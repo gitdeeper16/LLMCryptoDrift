@@ -1,5 +1,7 @@
 # Pilot v0.2 — Comparative Report
 
+**DOI (reserved):** [10.5281/zenodo.25233092](https://doi.org/10.5281/zenodo.25233092)
+
 Date: 2026-12-15
 Scope: 36 artifacts (unchanged from v0.1) re-evaluated under
        AST Analyzer v0.2 + L1 Verifier v0.2 + T3 Hybrid v0.2

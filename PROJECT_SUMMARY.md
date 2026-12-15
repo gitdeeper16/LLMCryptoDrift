@@ -1,5 +1,8 @@
 # LLMCryptoDrift — Project Summary
 
+**DOI (reserved):** [10.5281/zenodo.25233092](https://doi.org/10.5281/zenodo.25233092)
+**License:** CC BY 4.0 (documentation) + MIT (code)
+
 ## 1. Project Overview
 
 **An Empirical Framework for Auditing Post-Quantum Cryptographic
