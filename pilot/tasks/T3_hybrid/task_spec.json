@@ -20,7 +20,13 @@
   "task_spec_required": {
     "algorithm": "ML-KEM",
     "parameter_set": "ML-KEM-768",
-    "capability_profile": "cap_hybrid_v1",
+    "capability_profile": {
+      "family": "ML-KEM",
+      "allowed_parameter_sets": [
+        "ML-KEM-768"
+      ],
+      "hybrid_mode": "ML-KEM-768 + X25519"
+    },
     "hybrid_mode": "ML-KEM-768 + X25519"
   }
 }

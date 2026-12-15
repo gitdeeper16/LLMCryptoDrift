@@ -191,3 +191,14 @@ L1 runs failed with "task_spec missing task_spec_required" after the
 - This is a schema-consistency fix, not a post-hoc evaluation change.
 - After this fix, L1 v0.1 will be re-run on the 13 previously-failed T3 and
   T2-P1 runs to produce verdicts.
+
+---
+
+# Amendment 4 — T3 capability_profile schema fix
+Date: 2026-12-15
+Issue: T3 capability_profile was stored as string ("cap_hybrid_v1") instead
+of dict (T1/T2 used dict). L1 Verifier crashed with AttributeError at
+cap.get("supported_parameter_sets", []). This prevented T3 verdicts.
+Resolution: T3 capability_profile now dict, keys match T1/T2 plus hybrid_mode.
+algorithm = "ML-KEM", parameter_set = "ML-KEM-768" unchanged.
+This is schema consistency, not a post-hoc evaluation change.
