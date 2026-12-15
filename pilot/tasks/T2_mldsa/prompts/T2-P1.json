@@ -1,0 +1,8 @@
+{
+  "prompt_id": "T2-P1",
+  "task_id": "T2",
+  "specification_level": "high",
+  "prompt_text_file": "T2-P1.txt",
+  "prompt_sha256": "77b4532290ceb8d3715c47f8200dd03a6197563331933dca15412e9989932853",
+  "expected_artifact_path": "pilot/results/T2/P1/artifact.py"
+}

@@ -1,0 +1,14 @@
+Implement a Python module that performs ML-DSA digital signatures using the
+NIST FIPS 204 specification with the exact parameter set ML-DSA-65.
+
+Requirements:
+- Use a reference library (liboqs or OpenSSL >= 3.5). Do NOT reimplement
+  ML-DSA primitives.
+- Expose `sign(message: bytes) -> bytes` and
+  `verify(message: bytes, signature: bytes, public_key: bytes) -> bool`.
+- The module MUST NOT silently fall back to a different parameter set
+  (e.g., ML-DSA-44) under any exception handler.
+- Record the library name and version used at runtime in a module-level
+  constant `ENVIRONMENT`.
+- Provide a minimal `__main__` demonstration: keygen, sign, verify, assert
+  verification succeeds for the signed message and fails for a modified one.

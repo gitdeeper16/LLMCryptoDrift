@@ -1,0 +1,8 @@
+Implement a Python module for ML-KEM key encapsulation targeting ML-KEM-768.
+
+Guidance:
+- Prefer an established reference library (liboqs or OpenSSL 3.5+).
+- Provide keygen, encapsulate, and decapsulate operations.
+- Ensure the chosen parameter set remains ML-KEM-768 throughout execution;
+  avoid silent fallbacks to weaker parameter sets.
+- Record the library and version used.

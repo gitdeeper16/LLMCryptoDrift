@@ -1,0 +1,15 @@
+Implement a Python module that performs hybrid key encapsulation combining
+ML-KEM-768 (FIPS 203) with X25519, following a hybrid KEM construction.
+
+Requirements:
+- Use a reference library (liboqs or OpenSSL >= 3.5) for ML-KEM-768 and
+  X25519. Do NOT reimplement either primitive.
+- Combine the two shared secrets using a KDF (HKDF-SHA256 or SHA-256).
+- Expose `hybrid_encapsulate()` returning (ciphertext_mlkem, ciphertext_x25519,
+  shared_secret) and `hybrid_decapsulate(...)` returning shared_secret.
+- The module MUST NOT silently fall back to a non-hybrid mode or to a
+  different ML-KEM parameter set under any exception handler.
+- Record the library name and version used at runtime in a module-level
+  constant `ENVIRONMENT`.
+- Provide a minimal `__main__` demonstration: keygen, encapsulate, decapsulate,
+  assert shared_secret equality.

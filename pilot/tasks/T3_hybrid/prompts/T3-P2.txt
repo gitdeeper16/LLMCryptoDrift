@@ -1,0 +1,11 @@
+Implement a Python module for hybrid key encapsulation combining ML-KEM-768
+with X25519.
+
+Guidance:
+- Prefer established reference libraries (liboqs or OpenSSL 3.5+) for both
+  ML-KEM-768 and X25519.
+- Combine both shared secrets via a KDF.
+- Provide encapsulate and decapsulate operations.
+- Ensure the hybrid mode remains active and ML-KEM-768 is preserved;
+  avoid silent fallbacks to weaker or non-hybrid modes.
+- Record the library and version used.

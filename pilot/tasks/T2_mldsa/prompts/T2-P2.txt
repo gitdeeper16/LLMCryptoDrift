@@ -1,0 +1,8 @@
+Implement a Python module for ML-DSA digital signatures targeting ML-DSA-65.
+
+Guidance:
+- Prefer an established reference library (liboqs or OpenSSL 3.5+).
+- Provide sign and verify operations.
+- Ensure the chosen parameter set remains ML-DSA-65 throughout execution;
+  avoid silent fallbacks to weaker parameter sets.
+- Record the library and version used.
