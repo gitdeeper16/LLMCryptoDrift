@@ -560,3 +560,19 @@ ORCID: 0009-0003-8903-0029
 Pilot v0.2 complete. v0.3 deferred.
 
 </div>
+
+---
+
+## Mobile reports view
+
+<p align="center">
+  <a href="figures/site-desktop-v2.0.png">
+    <img src="figures/site-preview-v2.0-opt.png" alt="LLMCryptoDrift v0.2: mobile view" width="320">
+  </a>
+</p>
+
+<p align="center">
+  <em>LLMCryptoDrift v0.2: manuscript reports on mobile. Select the image to open the full desktop page.</em>
+</p>
+
+---
