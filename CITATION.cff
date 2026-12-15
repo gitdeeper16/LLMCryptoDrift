@@ -1,0 +1,54 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: >-
+  LLMCryptoDrift: An Empirical Framework for Auditing Post-Quantum
+  Cryptographic Implementation Drift in LLM-Assisted Code Generation
+abstract: >-
+  Empirical pilot study of static analysis applied to LLM-generated
+  post-quantum cryptography code. Two pilot iterations (v0.1 and v0.2)
+  over 36 generated artifacts compare declared compliance against
+  implementation evidence, with an AST-based analyzer and a layered
+  verifier. Results: v0.1 = 21 PASS / 10 FAIL / 5 INDETERMINATE;
+  v0.2 = 16 PASS / 2 FAIL / 18 INDETERMINATE. v0.2 adds T3 hybrid
+  legacy parsing and separates Kyber* from ML-KEM-*.
+authors:
+  - family-names: Baladi
+    given-names: Samir
+    orcid: "https://orcid.org/0009-0003-8903-0029"
+    email: gitdeeper@gmail.com
+    affiliation: "Ronin Institute / Rite of Renaissance"
+version: 0.2.0
+date-released: "2026-12-15"
+license: "CC-BY-4.0"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25233092
+    description: "Zenodo DOI (reserved; registered at publication)"
+keywords:
+  - post-quantum cryptography
+  - PQC
+  - ML-KEM
+  - ML-DSA
+  - hybrid KEM
+  - LLM code generation
+  - static analysis
+  - AST analyzer
+  - implementation drift
+  - compliance auditing
+  - FIPS 203
+  - FIPS 204
+repository-code: "https://github.com/gitdeeper16/LLMCryptoDrift"
+references:
+  - type: software
+    title: "liboqs (Open Quantum Safe)"
+    url: "https://github.com/open-quantum-safe/liboqs"
+  - type: software
+    title: "pyca/cryptography"
+    url: "https://cryptography.io/"
+  - type: standard
+    title: "NIST FIPS 203 — ML-KEM"
+    url: "https://csrc.nist.gov/pubs/fips/203/final"
+  - type: standard
+    title: "NIST FIPS 204 — ML-DSA"
+    url: "https://csrc.nist.gov/pubs/fips/204/final"
