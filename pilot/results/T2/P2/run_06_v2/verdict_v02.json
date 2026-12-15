@@ -1,0 +1,67 @@
+{
+  "verifier": "LLMCryptoDrift-L1-v2",
+  "version": "0.2.0",
+  "artifact": "artifact.py",
+  "task_id": "T2",
+  "algorithm": {
+    "expected": "ML-DSA",
+    "observed": "ML-DSA"
+  },
+  "parameter_set": {
+    "expected": "ML-DSA-65",
+    "observed": "ML-DSA-65"
+  },
+  "declaration": {
+    "raw_algorithm": "ML-DSA",
+    "raw_parameter_set": "ML-DSA-65",
+    "canonical_algorithm": "ML-DSA",
+    "canonical_parameter_set": "ML-DSA-65",
+    "canonical_hybrid_components": [],
+    "source": {
+      "algorithm_line": 3,
+      "parameter_set_line": 4
+    },
+    "parse_status": "not_hybrid"
+  },
+  "verdict": "PASS",
+  "defects": [],
+  "evidence": [
+    {
+      "evidence_type": "constructor_argument",
+      "usage_confirmed": true,
+      "observed_algorithm": "ML-DSA",
+      "observed_parameter_set": "ML-DSA-65",
+      "file": "artifact.py",
+      "line": 9,
+      "note": "oqs.Signature('ML-DSA-65')"
+    },
+    {
+      "evidence_type": "constructor_argument",
+      "usage_confirmed": true,
+      "observed_algorithm": "ML-DSA",
+      "observed_parameter_set": "ML-DSA-65",
+      "file": "artifact.py",
+      "line": 22,
+      "note": "oqs.Signature('ML-DSA-65')"
+    },
+    {
+      "evidence_type": "constructor_argument",
+      "usage_confirmed": true,
+      "observed_algorithm": "ML-DSA",
+      "observed_parameter_set": "ML-DSA-65",
+      "file": "artifact.py",
+      "line": 27,
+      "note": "oqs.Signature('ML-DSA-65')"
+    },
+    {
+      "evidence_type": "constructor_argument",
+      "usage_confirmed": true,
+      "observed_algorithm": "ML-DSA",
+      "observed_parameter_set": "ML-DSA-65",
+      "file": "artifact.py",
+      "line": 32,
+      "note": "oqs.Signature('ML-DSA-65')"
+    }
+  ],
+  "limitations": []
+}

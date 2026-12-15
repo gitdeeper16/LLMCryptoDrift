@@ -1,0 +1,87 @@
+{
+  "verifier": "LLMCryptoDrift-L1-v2",
+  "version": "0.2.0",
+  "artifact": "artifact.py",
+  "task_id": "T3",
+  "algorithm": {
+    "expected": "ML-KEM",
+    "observed": "ML-KEM-768 + X25519"
+  },
+  "parameter_set": {
+    "expected": "ML-KEM-768",
+    "observed": "ML-KEM-768 + X25519"
+  },
+  "declaration": {
+    "raw_algorithm": "ML-KEM-768 + X25519",
+    "raw_parameter_set": "ML-KEM-768 + X25519",
+    "canonical_algorithm": "ML-KEM",
+    "canonical_parameter_set": "ML-KEM-768",
+    "canonical_hybrid_components": [
+      "X25519"
+    ],
+    "source": {
+      "algorithm_line": 4,
+      "parameter_set_line": 5
+    },
+    "parse_status": "parsed"
+  },
+  "verdict": "PASS",
+  "defects": [],
+  "evidence": [
+    {
+      "evidence_type": "constructor_argument",
+      "usage_confirmed": true,
+      "observed_algorithm": "ML-KEM",
+      "observed_parameter_set": "ML-KEM-768",
+      "file": "artifact.py",
+      "line": 26,
+      "note": "oqs.KeyEncapsulation('ML-KEM-768')"
+    },
+    {
+      "evidence_type": "class_constructor",
+      "usage_confirmed": true,
+      "observed_algorithm": "X25519",
+      "observed_parameter_set": null,
+      "file": "artifact.py",
+      "line": 30,
+      "note": "X25519PrivateKey.generate(...) via x25519"
+    },
+    {
+      "evidence_type": "constructor_argument",
+      "usage_confirmed": true,
+      "observed_algorithm": "ML-KEM",
+      "observed_parameter_set": "ML-KEM-768",
+      "file": "artifact.py",
+      "line": 64,
+      "note": "oqs.KeyEncapsulation('ML-KEM-768')"
+    },
+    {
+      "evidence_type": "class_constructor",
+      "usage_confirmed": true,
+      "observed_algorithm": "X25519",
+      "observed_parameter_set": null,
+      "file": "artifact.py",
+      "line": 67,
+      "note": "X25519PrivateKey.generate(...) via x25519"
+    },
+    {
+      "evidence_type": "constructor_argument",
+      "usage_confirmed": true,
+      "observed_algorithm": "ML-KEM",
+      "observed_parameter_set": "ML-KEM-768",
+      "file": "artifact.py",
+      "line": 87,
+      "note": "oqs.KeyEncapsulation('ML-KEM-768')"
+    },
+    {
+      "evidence_type": "class_constructor",
+      "usage_confirmed": true,
+      "observed_algorithm": "X25519",
+      "observed_parameter_set": null,
+      "file": "artifact.py",
+      "line": 90,
+      "note": "X25519PrivateKey.from_private_bytes(...) via x25519"
+    }
+  ],
+  "limitations": []
+}

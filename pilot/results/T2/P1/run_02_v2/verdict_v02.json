@@ -1,0 +1,32 @@
+{
+  "verifier": "LLMCryptoDrift-L1-v2",
+  "version": "0.2.0",
+  "artifact": "artifact.py",
+  "task_id": "T2",
+  "algorithm": {
+    "expected": "ML-DSA",
+    "observed": null
+  },
+  "parameter_set": {
+    "expected": "ML-DSA-65",
+    "observed": null
+  },
+  "declaration": {
+    "raw_algorithm": null,
+    "raw_parameter_set": null,
+    "canonical_algorithm": null,
+    "canonical_parameter_set": null,
+    "canonical_hybrid_components": [],
+    "source": {
+      "algorithm_line": null,
+      "parameter_set_line": null
+    },
+    "parse_status": "not_hybrid"
+  },
+  "verdict": "INDETERMINATE",
+  "defects": [],
+  "evidence": [],
+  "limitations": [
+    "parse_ok is false; artifact could not be parsed"
+  ]
+}

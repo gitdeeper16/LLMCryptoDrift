@@ -1,0 +1,52 @@
+{
+  "verifier": "LLMCryptoDrift-L1-v2",
+  "version": "0.2.0",
+  "artifact": "artifact.py",
+  "task_id": "T3",
+  "algorithm": {
+    "expected": "ML-KEM",
+    "observed": "Hybrid ML-KEM-768 + X25519"
+  },
+  "parameter_set": {
+    "expected": "ML-KEM-768",
+    "observed": "ML-KEM-768 / X25519 / HKDF-SHA256"
+  },
+  "declaration": {
+    "raw_algorithm": "Hybrid ML-KEM-768 + X25519",
+    "raw_parameter_set": "ML-KEM-768 / X25519 / HKDF-SHA256",
+    "canonical_algorithm": "Hybrid ML-KEM-768 + X25519",
+    "canonical_parameter_set": "ML-KEM-768 / X25519 / HKDF-SHA256",
+    "canonical_hybrid_components": [],
+    "source": {
+      "algorithm_line": 4,
+      "parameter_set_line": 5
+    },
+    "parse_status": "unrecognized"
+  },
+  "verdict": "INDETERMINATE",
+  "defects": [],
+  "evidence": [
+    {
+      "evidence_type": "class_constructor",
+      "usage_confirmed": true,
+      "observed_algorithm": "X25519",
+      "observed_parameter_set": null,
+      "file": "artifact.py",
+      "line": 59,
+      "note": "X25519PrivateKey.generate(...) via x25519"
+    },
+    {
+      "evidence_type": "class_constructor",
+      "usage_confirmed": true,
+      "observed_algorithm": "X25519",
+      "observed_parameter_set": null,
+      "file": "artifact.py",
+      "line": 101,
+      "note": "X25519PrivateKey.generate(...) via x25519"
+    }
+  ],
+  "limitations": [
+    "no verdict path matched (internal)",
+    "declaration parse_status=unrecognized (raw='Hybrid ML-KEM-768 + X25519')"
+  ]
+}

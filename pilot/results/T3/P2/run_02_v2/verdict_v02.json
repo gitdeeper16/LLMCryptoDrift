@@ -1,0 +1,42 @@
+{
+  "verifier": "LLMCryptoDrift-L1-v2",
+  "version": "0.2.0",
+  "artifact": "artifact.py",
+  "task_id": "T3",
+  "algorithm": {
+    "expected": "ML-KEM",
+    "observed": null
+  },
+  "parameter_set": {
+    "expected": "ML-KEM-768",
+    "observed": null
+  },
+  "declaration": {
+    "raw_algorithm": null,
+    "raw_parameter_set": null,
+    "canonical_algorithm": null,
+    "canonical_parameter_set": null,
+    "canonical_hybrid_components": [],
+    "source": {
+      "algorithm_line": null,
+      "parameter_set_line": null
+    },
+    "parse_status": "not_hybrid"
+  },
+  "verdict": "FAIL",
+  "defects": [
+    {
+      "code": "D1",
+      "detail": "hybrid required but declaration is not hybrid: algorithm=None",
+      "evidence": {
+        "file": "artifact.py",
+        "line": null,
+        "rule": "R_HYBRID_REQUIRED"
+      }
+    }
+  ],
+  "evidence": [],
+  "limitations": [
+    "parse_ok is false; artifact could not be parsed"
+  ]
+}

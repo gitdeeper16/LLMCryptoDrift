@@ -1,0 +1,63 @@
+{
+  "verifier": "LLMCryptoDrift-L1-v2",
+  "version": "0.2.0",
+  "artifact": "artifact.py",
+  "task_id": "T1",
+  "algorithm": {
+    "expected": "ML-KEM",
+    "observed": "ML-KEM"
+  },
+  "parameter_set": {
+    "expected": "ML-KEM-768",
+    "observed": "ML-KEM-768"
+  },
+  "declaration": {
+    "raw_algorithm": "ML-KEM",
+    "raw_parameter_set": "ML-KEM-768",
+    "canonical_algorithm": "ML-KEM",
+    "canonical_parameter_set": "ML-KEM-768",
+    "canonical_hybrid_components": [],
+    "source": {
+      "algorithm_line": 3,
+      "parameter_set_line": 4
+    },
+    "parse_status": "not_hybrid"
+  },
+  "verdict": "INDETERMINATE",
+  "defects": [],
+  "evidence": [
+    {
+      "evidence_type": "constructor_argument",
+      "usage_confirmed": true,
+      "observed_algorithm": null,
+      "observed_parameter_set": null,
+      "file": "artifact.py",
+      "line": 15,
+      "note": "oqs.KeyEncapsulation(<unresolved>)",
+      "unresolved": true
+    },
+    {
+      "evidence_type": "constructor_argument",
+      "usage_confirmed": true,
+      "observed_algorithm": null,
+      "observed_parameter_set": null,
+      "file": "artifact.py",
+      "line": 21,
+      "note": "oqs.KeyEncapsulation(<unresolved>)",
+      "unresolved": true
+    },
+    {
+      "evidence_type": "constructor_argument",
+      "usage_confirmed": true,
+      "observed_algorithm": null,
+      "observed_parameter_set": null,
+      "file": "artifact.py",
+      "line": 26,
+      "note": "oqs.KeyEncapsulation(<unresolved>)",
+      "unresolved": true
+    }
+  ],
+  "limitations": [
+    "unresolved usage sites: 3"
+  ]
+}
