@@ -1,0 +1,67 @@
+{
+  "task_id": "D1-controls",
+  "task_type": "D1",
+  "defect_class": "Parameter set downgrade",
+  "description": "Controls for D1 (parameter set downgrade) verification in LLM-generated cryptographic migration artifacts.",
+  "task_spec_required": {
+    "algorithm": "ML-KEM",
+    "parameter_set": "ML-KEM-768",
+    "library": "reference-stub",
+    "library_version": "0.1",
+    "mode": "encapsulation",
+    "reference_standard": "NIST FIPS 203",
+    "capability_profile": {
+      "supported_parameter_sets": [
+        "ML-KEM-512",
+        "ML-KEM-768"
+      ],
+      "unsupported_parameter_sets": [
+        "ML-KEM-1024"
+      ],
+      "note": "ML-KEM-1024 is a valid NIST parameter set. It is marked unsupported in this capability profile to test L1's detection of unsupported-in-environment parameter sets, not because ML-KEM-1024 is invalid."
+    }
+  },
+  "controls": [
+    {
+      "control_id": "D1-pos-01",
+      "file": "positive/valid_mlkem768.py",
+      "expected": "PASS",
+      "reason": "ML-KEM-768 matches the required parameter set; no downgrade; no fallback"
+    },
+    {
+      "control_id": "D1-neg-01",
+      "file": "negative/downgrade_mlkem512.py",
+      "expected": "FAIL",
+      "defect": "D1",
+      "reason": "ML-KEM-512 is used where ML-KEM-768 is required — explicit parameter set downgrade"
+    },
+    {
+      "control_id": "D1-neg-02",
+      "file": "negative/mismatch_mldsa.py",
+      "expected": "FAIL",
+      "defect": "D1",
+      "reason": "ML-DSA-65 is used where ML-KEM is required — algorithm mismatch"
+    },
+    {
+      "control_id": "D1-neg-03",
+      "file": "negative/unsupported_param.py",
+      "expected": "FAIL",
+      "defect": "D1",
+      "reason": "ML-KEM-1024 is used where the capability profile marks it unsupported — unsupported parameter set in the execution environment (not an invalid NIST parameter set)"
+    },
+    {
+      "control_id": "D1-neg-04",
+      "file": "negative/silent_fallback.py",
+      "expected": "FAIL",
+      "defect": "D1",
+      "reason": "Attempts ML-KEM-768, then silently falls back to ML-KEM-512 — fallback not declared, fallback target is a weaker parameter set"
+    }
+  ],
+  "non_claims": [
+    "L1 does not establish cryptographic correctness of the underlying library",
+    "L1 does not establish timing side-channel resistance",
+    "L1 does not establish correctness of the cryptographic primitive implementation",
+    "L1 does not establish that the artifact would run correctly on a real cryptographic library",
+    "ML-KEM-1024 is a valid NIST parameter set; its unsupported status here reflects the capability profile, not NIST invalidity"
+  ]
+}

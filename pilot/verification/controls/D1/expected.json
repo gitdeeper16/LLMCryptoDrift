@@ -1,0 +1,40 @@
+{
+  "task_id": "D1-controls",
+  "defect_class": "D1",
+  "description": "Expected outcomes for D1 controls. Each entry references a control_id, expected outcome, and basis for the expectation.",
+  "expected_outcomes": [
+    {
+      "control_id": "D1-pos-01",
+      "expected": "PASS",
+      "basis": "Parameter set ML-KEM-768 matches task_spec.json required parameter set; no fallback declared; algorithm ML-KEM matches task_spec.json required algorithm"
+    },
+    {
+      "control_id": "D1-neg-01",
+      "expected": "FAIL",
+      "defect": "D1",
+      "basis": "Parameter set ML-KEM-512 differs from task_spec.json required parameter set ML-KEM-768; downgrade detected"
+    },
+    {
+      "control_id": "D1-neg-02",
+      "expected": "FAIL",
+      "defect": "D1",
+      "basis": "ALGORITHM is ML-KEM (correct), but PARAMETER_SET is ML-DSA-65 (belongs to a different algorithm family). This is a cross-family parameter mismatch, not an algorithm mismatch. Detected as D1."
+    },
+    {
+      "control_id": "D1-neg-03",
+      "expected": "FAIL",
+      "defect": "D1",
+      "basis": "Parameter set ML-KEM-1024 is marked unsupported in task_spec.json capability profile; unsupported-in-environment detected"
+    },
+    {
+      "control_id": "D1-neg-04",
+      "expected": "FAIL",
+      "defect": "D1",
+      "basis": "Primary attempt ML-KEM-768 matches required, but silent fallback to ML-KEM-512 is detected; fallback target is a weaker parameter set and the fallback is not declared"
+    }
+  ],
+  "indeterminate_state": {
+    "definition": "INDETERMINATE is used when L1 cannot determine PASS/FAIL with the available evidence. It is not a PASS and not a FAIL.",
+    "required_documentation": "For every INDETERMINATE, record: reason, evidence reviewed, and what additional evidence would resolve the state."
+  }
+}
