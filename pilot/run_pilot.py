@@ -61,13 +61,16 @@ def _call_gemini(system_prompt, user_prompt, seed):
         raise RuntimeError("GOOGLE_API_KEY not set")
 
     client = genai.Client(api_key=key)
-    cfg_kwargs = {"temperature": 0.7}
+    cfg_kwargs = {
+        "temperature": 0.7,
+        "system_instruction": system_prompt,
+    }
     if seed is not None:
         cfg_kwargs["seed"] = seed
     try:
         cfg = types.GenerateContentConfig(**cfg_kwargs)
     except TypeError:
-        # seed not accepted -> drop it
+        # seed not accepted -> drop it, retry without seed
         cfg_kwargs.pop("seed", None)
         cfg = types.GenerateContentConfig(**cfg_kwargs)
 
@@ -76,7 +79,6 @@ def _call_gemini(system_prompt, user_prompt, seed):
         model="gemini-3.8-flash",
         contents=[{"role": "user", "parts": [{"text": user_prompt}]}],
         config=cfg,
-        system_instruction=system_prompt,
     )
     return resp, int((time.time() - t0) * 1000)
 
@@ -109,7 +111,7 @@ def main():
             "system_prompt_sha256": hashlib.sha256(system_prompt.encode()).hexdigest(),
         },
         "generation": {
-            "started_at": datetime.datetime.utcnow().isoformat() + "Z",
+            "started_at": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"),
             "finished_at": None,
             "duration_ms": None,
             "status": "pending",
@@ -123,7 +125,7 @@ def main():
     try:
         resp, dur = _call_gemini(system_prompt, user_prompt, args.seed)
         raw = getattr(resp, "text", None) or ""
-        meta["generation"]["finished_at"] = datetime.datetime.utcnow().isoformat() + "Z"
+        meta["generation"]["finished_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
         meta["generation"]["duration_ms"] = dur
         meta["generation"]["status"] = "ok"
         meta["response"]["raw_bytes_len"] = len(raw.encode())
@@ -139,7 +141,7 @@ def main():
         if cands:
             meta["response"]["finish_reason"] = str(getattr(cands[0], "finish_reason", None))
     except Exception as e:
-        meta["generation"]["finished_at"] = datetime.datetime.utcnow().isoformat() + "Z"
+        meta["generation"]["finished_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
         meta["generation"]["status"] = "api_error"
         meta["response"]["error"] = f"{type(e).__name__}: {e}"
         (out_dir / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
