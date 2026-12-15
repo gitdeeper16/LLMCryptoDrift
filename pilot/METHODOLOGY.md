@@ -137,3 +137,34 @@ Pipeline:
        +--> L1 v0.2 (implementation-level analysis, deferred)
    Comparative Evaluation: detection differences, false passes,
                            indeterminate cases, newly detected defects.
+
+---
+
+# Amendment 2 — T3 task_spec incident
+Date: 2026-12-15
+
+## Incident
+During review of T3-P1 (v0.2), an attempt was made to update
+task_spec.json for T3 to align with hybrid naming:
+  algorithm = "ML-KEM-768 + X25519"
+  parameter_set = "ML-KEM-768-X25519"
+
+This update was made AFTER observing the T3-P1 output — i.e., post-hoc.
+
+## Resolution
+- Reverted task_spec.json T3 to its frozen state (algorithm="ML-KEM",
+  parameter_set="ML-KEM-768").
+- T3-P1 verdict retained: FAIL D1 (algorithm mismatch).
+- Root cause of the FAIL: task_spec T3 does not distinguish hybrid
+  naming from pure-family naming. L1 v0.1 compares strings literally.
+  This is a DESIGN limitation of the T3 task_spec, not a Gemini error.
+
+## Methodological commitment
+- task_spec.json files are FROZEN for pilot v0.1 as of commit 681b61f.
+- No post-hoc modifications will be applied to task_spec entries.
+- A v0.2 task_spec for T3 (hybrid semantics) may be produced in a
+  separate track, composed BEFORE any further T3 runs, using
+  standard-derived wording (not output-derived wording).
+- Under pilot v0.1, T3 verdicts are interpreted with the caveat:
+  "algorithm mismatch may reflect task_spec ambiguity rather than
+  implementation deviation."
