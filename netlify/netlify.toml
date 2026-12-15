@@ -1,5 +1,5 @@
 [build]
-  publish = "netlify"
+  publish = "."
 
 [[headers]]
   for = "/*"
