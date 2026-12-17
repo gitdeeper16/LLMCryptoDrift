@@ -453,6 +453,8 @@ GitLab https://gitlab.com/gitdeeper16/LLMCryptoDrift
 Gitea https://gitea.com/gitdeeper16/LLMCryptoDrift
 Codeberg https://codeberg.org/gitdeeper16/LLMCryptoDrift
 Bitbucket https://bitbucket.org/gitdeeper16/LLMCryptoDrift
+Website (primary) https://gitdeeper16.github.io/LLMCryptoDrift/
+Website (backup) https://llmcryptodrift.netlify.app/
 PyPI https://pypi.org/project/llmcryptodrift/
 
 What this project does not claim
